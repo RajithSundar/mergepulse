@@ -1,0 +1,210 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
+import { Compass, Search, BookOpen, Github } from "lucide-react";
+import type { PublicUser } from "@/lib/auth";
+import { InspectModal } from "./InspectModal";
+import { AuthModal } from "./AuthModal";
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [inspectOpen, setInspectOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [oauthConfigured, setOauthConfigured] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          data: {
+            user?: PublicUser | null;
+            oauthConfigured?: boolean;
+          } | null
+        ) => {
+          if (!active || !data) return;
+          setUser(data.user ?? null);
+          setOauthConfigured(Boolean(data.oauthConfigured));
+        }
+      )
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <>
+      <header
+        className="sticky top-0 z-30 w-full border-b"
+        style={{
+          backgroundColor: "var(--bg-canvas)",
+          borderColor: "var(--border-hairline)",
+        }}
+      >
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-8">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 text-base font-semibold tracking-tight"
+              style={{ color: "var(--ink-primary)" }}
+            >
+              <span
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full"
+                style={{
+                  backgroundColor: "var(--accent-lime)",
+                  border: "1.5px solid var(--ink-primary)",
+                }}
+                aria-hidden="true"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <circle cx="4" cy="4" r="2" fill="var(--ink-primary)" />
+                  <circle cx="12" cy="12" r="2" fill="var(--ink-primary)" />
+                  <circle cx="12" cy="4" r="2" fill="var(--ink-primary)" />
+                  <path
+                    d="M4 6v4a2 2 0 0 0 2 2h4M12 6v4"
+                    stroke="var(--ink-primary)"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+              <span className="font-display text-lg font-semibold">
+                MergePulse
+              </span>
+            </Link>
+
+            <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+              <Link
+                href="/#directory"
+                className="text-sm font-medium transition-colors duration-150"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                Directory
+              </Link>
+              <Link
+                href="/methodology"
+                className="text-sm font-medium transition-colors duration-150"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                Methodology
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setInspectOpen(true)}
+              className="btn-press btn-secondary hidden px-4 py-2 text-sm font-medium cursor-pointer sm:inline-flex"
+            >
+              Inspect repo
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm font-medium cursor-pointer"
+            >
+              {user ? (
+                <>
+                  {user.avatarUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.avatarUrl}
+                      alt=""
+                      className="h-4 w-4 rounded-full"
+                    />
+                  )}
+                  <span className="max-w-[110px] truncate font-mono-num text-xs">
+                    @{user.login}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sign in</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile bottom tab bar (< md) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t md:hidden"
+        style={{
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--border-hairline)",
+        }}
+      >
+        <div className="grid grid-cols-4">
+          <Link
+            href="/#directory"
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium"
+            style={{
+              color: pathname === "/" ? "var(--ink-primary)" : "var(--ink-muted)",
+            }}
+          >
+            <Compass className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Explore</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setInspectOpen(true)}
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium cursor-pointer"
+            style={{ color: "var(--ink-secondary)" }}
+          >
+            <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Inspect</span>
+          </button>
+
+          <Link
+            href="/methodology"
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium"
+            style={{
+              color:
+                pathname === "/methodology"
+                  ? "var(--ink-primary)"
+                  : "var(--ink-muted)",
+            }}
+          >
+            <BookOpen className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Scoring</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setAuthOpen(true)}
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium cursor-pointer"
+            style={{
+              color: user ? "var(--accent-violet-ink)" : "var(--ink-secondary)",
+            }}
+          >
+            <Github className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span className="max-w-[68px] truncate">
+              {user ? user.login : "GitHub"}
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      {inspectOpen && <InspectModal onClose={() => setInspectOpen(false)} />}
+      {authOpen && (
+        <AuthModal
+          user={user}
+          oauthConfigured={oauthConfigured}
+          onClose={() => setAuthOpen(false)}
+          onAuthChange={setUser}
+        />
+      )}
+    </>
+  );
+}

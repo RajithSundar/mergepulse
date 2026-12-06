@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js & build outputs
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Secrets & environment files (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.p12
+secrets/
+
+# Local SQLite databases & journals
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# AI agent skills, design caches & codebase graphs (kept separate from repo)
+.agents/
+.agent/
+.claude/
+.cursor/
+.codex/
+.hallmark/
+.unslop-ui/
+skills-lock.json
+graphify-out/
+.graphifyignore
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

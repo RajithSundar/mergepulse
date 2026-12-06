@@ -1,0 +1,141 @@
+import {
+  sqliteTable,
+  text,
+  integer,
+  real,
+  index,
+  primaryKey,
+} from "drizzle-orm/sqlite-core";
+
+export const repoCandidates = sqliteTable(
+  "repo_candidates",
+  {
+    fullName: text("full_name").primaryKey(),
+    prEventCount: integer("pr_event_count").notNull().default(0),
+    uniqueActors: integer("unique_actors").notNull().default(0),
+    lastSeenAt: integer("last_seen_at").notNull(),
+    lastEnrichedAt: integer("last_enriched_at"),
+  },
+  (table) => [
+    index("idx_candidates_events").on(table.prEventCount),
+    index("idx_candidates_enriched").on(table.lastEnrichedAt),
+  ]
+);
+
+export const repositories = sqliteTable(
+  "repositories",
+  {
+    id: text("id").primaryKey(),
+    owner: text("owner").notNull(),
+    name: text("name").notNull(),
+    fullName: text("full_name").notNull().unique(),
+    description: text("description"),
+    htmlUrl: text("html_url").notNull(),
+    primaryLanguage: text("primary_language"),
+    license: text("license"),
+    stars: integer("stars").notNull().default(0),
+    forks: integer("forks").notNull().default(0),
+    openIssuesCount: integer("open_issues_count").notNull().default(0),
+    goodFirstIssueCount: integer("good_first_issue_count").notNull().default(0),
+    helpWantedCount: integer("help_wanted_count").notNull().default(0),
+    hasContributingGuide: integer("has_contributing_guide", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    isArchived: integer("is_archived", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    mergedPrs30d: integer("merged_prs_30d").notNull().default(0),
+    closedUnmergedPrs30d: integer("closed_unmerged_prs_30d")
+      .notNull()
+      .default(0),
+    externalMergedPrs30d: integer("external_merged_prs_30d")
+      .notNull()
+      .default(0),
+    externalClosedPrs30d: integer("external_closed_prs_30d")
+      .notNull()
+      .default(0),
+    externalMergeRate: real("external_merge_rate").notNull().default(0),
+    medianMergeHours: real("median_merge_hours"),
+    p90MergeHours: real("p90_merge_hours"),
+    uniqueExternalContributors30d: integer("unique_external_contributors_30d")
+      .notNull()
+      .default(0),
+    botPrRatio: real("bot_pr_ratio").notNull().default(0),
+    velocityScore: integer("velocity_score").notNull().default(0),
+    lastPrMergedAt: integer("last_pr_merged_at"),
+    enrichedAt: integer("enriched_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_repos_velocity").on(table.velocityScore),
+    index("idx_repos_language").on(table.primaryLanguage),
+    index("idx_repos_merged").on(table.mergedPrs30d),
+    index("idx_repos_external_merged").on(table.externalMergedPrs30d),
+    index("idx_repos_median_hours").on(table.medianMergeHours),
+    index("idx_repos_stars").on(table.stars),
+  ]
+);
+
+export const repoTopics = sqliteTable(
+  "repo_topics",
+  {
+    repoId: text("repo_id")
+      .notNull()
+      .references(() => repositories.id, { onDelete: "cascade" }),
+    topic: text("topic").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.repoId, table.topic] }),
+    index("idx_topics_topic").on(table.topic),
+  ]
+);
+
+export const repoDailyActivity = sqliteTable(
+  "repo_daily_activity",
+  {
+    repoId: text("repo_id")
+      .notNull()
+      .references(() => repositories.id, { onDelete: "cascade" }),
+    date: text("date").notNull(), // YYYY-MM-DD
+    humanMergedCount: integer("human_merged_count").notNull().default(0),
+    externalMergedCount: integer("external_merged_count").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.repoId, table.date] }),
+    index("idx_daily_repo").on(table.repoId),
+  ]
+);
+
+export const repoPrSamples = sqliteTable(
+  "repo_pr_samples",
+  {
+    id: text("id").primaryKey(),
+    repoId: text("repo_id")
+      .notNull()
+      .references(() => repositories.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    authorLogin: text("author_login").notNull(),
+    authorAssociation: text("author_association").notNull(),
+    mergeHours: real("merge_hours").notNull(),
+    mergedAt: integer("merged_at").notNull(),
+  },
+  (table) => [index("idx_samples_repo").on(table.repoId)]
+);
+
+export const syncRuns = sqliteTable("sync_runs", {
+  id: text("id").primaryKey(),
+  stage: text("stage").notNull(), // "discover" | "enrich" | "seed"
+  status: text("status").notNull(), // "running" | "success" | "failed"
+  itemsProcessed: integer("items_processed").notNull().default(0),
+  rateLimitRemaining: integer("rate_limit_remaining"),
+  errorMessage: text("error_message"),
+  startedAt: integer("started_at").notNull(),
+  finishedAt: integer("finished_at"),
+});
+
+export type RepositoryRow = typeof repositories.$inferSelect;
+export type RepoDailyRow = typeof repoDailyActivity.$inferSelect;
+export type RepoPrSampleRow = typeof repoPrSamples.$inferSelect;
+export type SyncRunRow = typeof syncRuns.$inferSelect;

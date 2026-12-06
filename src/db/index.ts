@@ -1,0 +1,137 @@
+import { createClient, type Client } from "@libsql/client";
+import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
+import fs from "node:fs";
+import path from "node:path";
+import * as schema from "./schema";
+
+let cachedClient: Client | null = null;
+let cachedDb: LibSQLDatabase<typeof schema> | null = null;
+
+function ensureLocalDir(url: string) {
+  if (!url.startsWith("file:")) return;
+  const filePath = url.slice("file:".length);
+  if (filePath === ":memory:") return;
+  const dir = path.dirname(
+    path.resolve(/*turbopackIgnore: true*/ process.cwd(), filePath)
+  );
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+}
+
+export function createDb(url?: string, authToken?: string) {
+  const dbUrl = url ?? process.env.DATABASE_URL ?? "file:./data/mergepulse.db";
+  ensureLocalDir(dbUrl);
+  const client = createClient({
+    url: dbUrl,
+    authToken: authToken ?? process.env.DATABASE_AUTH_TOKEN,
+  });
+  return { client, db: drizzle(client, { schema }) };
+}
+
+export function getDb(): LibSQLDatabase<typeof schema> {
+  if (!cachedDb) {
+    const created = createDb();
+    cachedClient = created.client;
+    cachedDb = created.db;
+  }
+  return cachedDb;
+}
+
+export function getClient(): Client {
+  if (!cachedClient) {
+    getDb();
+  }
+  return cachedClient!;
+}
+
+export async function ensureSchema(client?: Client) {
+  const c = client ?? getClient();
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS repo_candidates (
+      full_name TEXT PRIMARY KEY,
+      pr_event_count INTEGER NOT NULL DEFAULT 0,
+      unique_actors INTEGER NOT NULL DEFAULT 0,
+      last_seen_at INTEGER NOT NULL,
+      last_enriched_at INTEGER
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_candidates_events ON repo_candidates(pr_event_count)`,
+    `CREATE INDEX IF NOT EXISTS idx_candidates_enriched ON repo_candidates(last_enriched_at)`,
+    `CREATE TABLE IF NOT EXISTS repositories (
+      id TEXT PRIMARY KEY,
+      owner TEXT NOT NULL,
+      name TEXT NOT NULL,
+      full_name TEXT NOT NULL UNIQUE,
+      description TEXT,
+      html_url TEXT NOT NULL,
+      primary_language TEXT,
+      license TEXT,
+      stars INTEGER NOT NULL DEFAULT 0,
+      forks INTEGER NOT NULL DEFAULT 0,
+      open_issues_count INTEGER NOT NULL DEFAULT 0,
+      good_first_issue_count INTEGER NOT NULL DEFAULT 0,
+      help_wanted_count INTEGER NOT NULL DEFAULT 0,
+      has_contributing_guide INTEGER NOT NULL DEFAULT 0,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      merged_prs_30d INTEGER NOT NULL DEFAULT 0,
+      closed_unmerged_prs_30d INTEGER NOT NULL DEFAULT 0,
+      external_merged_prs_30d INTEGER NOT NULL DEFAULT 0,
+      external_closed_prs_30d INTEGER NOT NULL DEFAULT 0,
+      external_merge_rate REAL NOT NULL DEFAULT 0,
+      median_merge_hours REAL,
+      p90_merge_hours REAL,
+      unique_external_contributors_30d INTEGER NOT NULL DEFAULT 0,
+      bot_pr_ratio REAL NOT NULL DEFAULT 0,
+      velocity_score INTEGER NOT NULL DEFAULT 0,
+      last_pr_merged_at INTEGER,
+      enriched_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_repos_velocity ON repositories(velocity_score)`,
+    `CREATE INDEX IF NOT EXISTS idx_repos_language ON repositories(primary_language)`,
+    `CREATE INDEX IF NOT EXISTS idx_repos_merged ON repositories(merged_prs_30d)`,
+    `CREATE INDEX IF NOT EXISTS idx_repos_external_merged ON repositories(external_merged_prs_30d)`,
+    `CREATE INDEX IF NOT EXISTS idx_repos_median_hours ON repositories(median_merge_hours)`,
+    `CREATE INDEX IF NOT EXISTS idx_repos_stars ON repositories(stars)`,
+    `CREATE TABLE IF NOT EXISTS repo_topics (
+      repo_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
+      topic TEXT NOT NULL,
+      PRIMARY KEY (repo_id, topic)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_topics_topic ON repo_topics(topic)`,
+    `CREATE TABLE IF NOT EXISTS repo_daily_activity (
+      repo_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
+      date TEXT NOT NULL,
+      human_merged_count INTEGER NOT NULL DEFAULT 0,
+      external_merged_count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (repo_id, date)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_daily_repo ON repo_daily_activity(repo_id)`,
+    `CREATE TABLE IF NOT EXISTS repo_pr_samples (
+      id TEXT PRIMARY KEY,
+      repo_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
+      number INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      url TEXT NOT NULL,
+      author_login TEXT NOT NULL,
+      author_association TEXT NOT NULL,
+      merge_hours REAL NOT NULL,
+      merged_at INTEGER NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_samples_repo ON repo_pr_samples(repo_id)`,
+    `CREATE TABLE IF NOT EXISTS sync_runs (
+      id TEXT PRIMARY KEY,
+      stage TEXT NOT NULL,
+      status TEXT NOT NULL,
+      items_processed INTEGER NOT NULL DEFAULT 0,
+      rate_limit_remaining INTEGER,
+      error_message TEXT,
+      started_at INTEGER NOT NULL,
+      finished_at INTEGER
+    )`,
+  ];
+
+  for (const sql of statements) {
+    await c.execute(sql);
+  }
+}
