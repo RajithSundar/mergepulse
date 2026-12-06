@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -112,6 +112,7 @@ export function DirectoryExplorer({
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [flagOpen, setFlagOpen] = useState(false);
+  const isFirstMount = useRef(true);
 
   useEffect(() => {
     setQ(searchParams.get("q") ?? "");
@@ -154,6 +155,22 @@ export function DirectoryExplorer({
     if (hideBotHeavy) params.set("hideBotHeavy", "true");
     if (sort !== "velocity") params.set("sort", sort);
     if (page > 1) params.set("page", String(page));
+
+    // Skip redundant fetch on initial mount when showing default SSR results
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      const isDefaultView =
+        !q.trim() &&
+        !language &&
+        !topic &&
+        !maxMergeHours &&
+        !mergedWithinDays &&
+        !goodFirstIssuesOnly &&
+        hideBotHeavy &&
+        sort === "velocity" &&
+        page === 1;
+      if (isDefaultView) return;
+    }
 
     const timer = setTimeout(() => {
       const qs = params.toString();

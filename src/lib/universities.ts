@@ -24,40 +24,54 @@ export interface UniversitySeed {
 export const UNIVERSITY_CATALOG: UniversitySeed[] =
   catalogJson as UniversitySeed[];
 
-let seeded = false;
+let seedPromise: Promise<void> | null = null;
 
 export async function ensureUniversitiesSeeded() {
   await ensureSchema();
-  if (seeded) return;
-  const db = getDb();
+  if (!seedPromise) {
+    seedPromise = (async () => {
+      const db = getDb();
+      const [{ count }] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(universities);
+      if (Number(count ?? 0) >= UNIVERSITY_CATALOG.length) {
+        return;
+      }
 
-  for (const u of UNIVERSITY_CATALOG) {
-    await db
-      .insert(universities)
-      .values({
-        slug: u.slug,
-        name: u.name,
-        shortName: u.shortName,
-        country: u.country,
-        rankingCategory: u.rankingCategory,
-        rankingPosition: u.rankingPosition,
-        domain: u.domain,
-        githubOrgs: JSON.stringify(u.githubOrgs),
-      })
-      .onConflictDoUpdate({
-        target: universities.slug,
-        set: {
-          name: u.name,
-          shortName: u.shortName,
-          country: u.country,
-          rankingCategory: u.rankingCategory,
-          rankingPosition: u.rankingPosition,
-          domain: u.domain,
-          githubOrgs: JSON.stringify(u.githubOrgs),
-        },
-      });
+      await Promise.all(
+        UNIVERSITY_CATALOG.map((u) =>
+          db
+            .insert(universities)
+            .values({
+              slug: u.slug,
+              name: u.name,
+              shortName: u.shortName,
+              country: u.country,
+              rankingCategory: u.rankingCategory,
+              rankingPosition: u.rankingPosition,
+              domain: u.domain,
+              githubOrgs: JSON.stringify(u.githubOrgs),
+            })
+            .onConflictDoUpdate({
+              target: universities.slug,
+              set: {
+                name: u.name,
+                shortName: u.shortName,
+                country: u.country,
+                rankingCategory: u.rankingCategory,
+                rankingPosition: u.rankingPosition,
+                domain: u.domain,
+                githubOrgs: JSON.stringify(u.githubOrgs),
+              },
+            })
+        )
+      );
+    })().catch((err) => {
+      seedPromise = null;
+      throw err;
+    });
   }
-  seeded = true;
+  return seedPromise;
 }
 
 export interface UniversitySummary {

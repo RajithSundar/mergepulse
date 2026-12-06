@@ -4,7 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { UniversitiesDirectory } from "@/components/UniversitiesDirectory";
 import { listUniversities } from "@/lib/universities";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function UniversitiesPage() {
   const items = await listUniversities();

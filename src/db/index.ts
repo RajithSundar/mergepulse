@@ -6,6 +6,7 @@ import * as schema from "./schema";
 
 let cachedClient: Client | null = null;
 let cachedDb: LibSQLDatabase<typeof schema> | null = null;
+let defaultSchemaPromise: Promise<void> | null = null;
 
 function ensureLocalDir(url: string) {
   if (!url.startsWith("file:")) return;
@@ -46,7 +47,19 @@ export function getClient(): Client {
 }
 
 export async function ensureSchema(client?: Client) {
-  const c = client ?? getClient();
+  if (!client) {
+    if (!defaultSchemaPromise) {
+      defaultSchemaPromise = runSchemaMigration(getClient()).catch((err) => {
+        defaultSchemaPromise = null;
+        throw err;
+      });
+    }
+    return defaultSchemaPromise;
+  }
+  return runSchemaMigration(client);
+}
+
+async function runSchemaMigration(c: Client) {
   const statements = [
     `CREATE TABLE IF NOT EXISTS repo_candidates (
       full_name TEXT PRIMARY KEY,
@@ -175,7 +188,5 @@ export async function ensureSchema(client?: Client) {
     `CREATE INDEX IF NOT EXISTS idx_uni_req_status ON university_requests(status)`,
   ];
 
-  for (const sql of statements) {
-    await c.execute(sql);
-  }
+  await c.batch(statements, "write");
 }
