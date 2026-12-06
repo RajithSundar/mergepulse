@@ -20,9 +20,11 @@ export interface PublicUser {
 }
 
 function getEncryptionKey(): Buffer {
-  const secret =
-    process.env.SESSION_SECRET ||
-    `mergepulse-local-dev-key-${process.cwd()}`;
+  const envSecret = process.env.SESSION_SECRET?.trim();
+  if (!envSecret && process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be set in production");
+  }
+  const secret = envSecret || `mergepulse-local-dev-key-${process.cwd()}`;
   return crypto.createHash("sha256").update(secret).digest();
 }
 

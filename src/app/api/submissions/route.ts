@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getActiveGitHubToken, getSession, isAdminLogin } from "@/lib/auth";
 import { enrichSingleRepo, parseRepoIdentifier } from "@/lib/github";
@@ -14,6 +15,14 @@ const submitSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "Sign in with GitHub first to flag a repository." },
+      { status: 401 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -39,11 +48,29 @@ export async function POST(req: NextRequest) {
 
   await ensureSchema();
   const db = getDb();
-  const session = await getSession();
   const token = await getActiveGitHubToken();
   const fullName = `${ident.owner}/${ident.name}`;
   const universitySlug = parsed.data.universitySlug?.trim() || null;
   const now = Date.now();
+
+  // Prevent duplicate pending submissions for the same repo
+  const existing = await db
+    .select({ id: repoSubmissions.id })
+    .from(repoSubmissions)
+    .where(
+      and(
+        eq(sql`lower(${repoSubmissions.fullName})`, fullName.toLowerCase()),
+        eq(repoSubmissions.status, "pending")
+      )
+    )
+    .limit(1);
+
+  if (existing.length > 0 && !isAdminLogin(session.login)) {
+    return NextResponse.json(
+      { error: `${fullName} is already in the moderation queue.` },
+      { status: 409 }
+    );
+  }
 
   // Hybrid trust: auto-approve if admin OR official curated campus org; otherwise queue for moderation
   const autoApprove =

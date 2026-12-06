@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { getDb, ensureSchema } from "@/db";
@@ -16,6 +17,14 @@ const requestSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: "Sign in with GitHub first to submit a university request." },
+      { status: 401 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -33,7 +42,24 @@ export async function POST(req: NextRequest) {
 
   await ensureSchema();
   const db = getDb();
-  const session = await getSession();
+
+  const existing = await db
+    .select({ id: universityRequests.id })
+    .from(universityRequests)
+    .where(
+      and(
+        eq(universityRequests.slug, parsed.data.slug),
+        eq(universityRequests.status, "pending")
+      )
+    )
+    .limit(1);
+
+  if (existing.length > 0) {
+    return NextResponse.json(
+      { error: `A request for ${parsed.data.shortName} is already pending review.` },
+      { status: 409 }
+    );
+  }
 
   await db.insert(universityRequests).values({
     id: crypto.randomUUID(),
@@ -44,7 +70,7 @@ export async function POST(req: NextRequest) {
     rankingCategory: parsed.data.rankingCategory,
     domain: parsed.data.domain.toLowerCase(),
     githubOrgs: JSON.stringify(parsed.data.githubOrgs),
-    submittedBy: session?.login ?? "anonymous",
+    submittedBy: session.login,
     status: "pending",
     createdAt: Date.now(),
   });
