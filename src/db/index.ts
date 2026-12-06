@@ -129,6 +129,26 @@ export async function ensureSchema(client?: Client) {
       started_at INTEGER NOT NULL,
       finished_at INTEGER
     )`,
+    `CREATE TABLE IF NOT EXISTS universities (
+      slug TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      short_name TEXT NOT NULL,
+      country TEXT NOT NULL,
+      ranking_category TEXT NOT NULL,
+      ranking_position INTEGER NOT NULL,
+      domain TEXT NOT NULL,
+      github_orgs TEXT NOT NULL DEFAULT '[]'
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_unis_category ON universities(ranking_category)`,
+    `CREATE INDEX IF NOT EXISTS idx_unis_rank ON universities(ranking_position)`,
+    `CREATE TABLE IF NOT EXISTS repo_universities (
+      repo_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
+      university_slug TEXT NOT NULL REFERENCES universities(slug) ON DELETE CASCADE,
+      submitted_by TEXT NOT NULL DEFAULT 'system',
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (repo_id, university_slug)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_repo_unis_slug ON repo_universities(university_slug)`,
   ];
 
   for (const sql of statements) {

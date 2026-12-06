@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, GraduationCap } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { HeroSearch } from "@/components/HeroSearch";
 import { DirectoryExplorer } from "@/components/DirectoryExplorer";
 import { getIndexMeta, searchRepositories } from "@/lib/queries";
+import { UNIVERSITY_CATALOG } from "@/lib/universities";
 import {
   formatCompactNumber,
   formatMergeDuration,
@@ -64,62 +65,162 @@ export default async function HomePage() {
       <Navbar />
 
       <main className="mobile-safe-main flex-1">
-        {/* Rebranded bold typographic hero + instant command search + live data strip */}
+        {/* Rebranded bold typographic hero + right-hand Campus card + live data strip */}
         <section className="mx-auto max-w-[1320px] px-4 pt-7 pb-6 sm:px-6 lg:px-8 lg:pt-8 lg:pb-8">
-          <div className="max-w-4xl">
-            <h1
-              className="font-display text-4xl font-semibold leading-[1.01] tracking-[-0.045em] sm:text-5xl lg:text-[62px]"
-              style={{ color: "var(--ink-primary)" }}
-            >
-              <span className="inline-flex items-center gap-3 sm:gap-4">
-                <span
-                  className="inline-block h-[4px] w-10 shrink-0 sm:w-14"
-                  style={{ backgroundColor: "var(--ink-primary)" }}
-                  aria-hidden="true"
-                />
-                <span>Contribute where</span>
-              </span>
-              <span className="block">PRs actually merge</span>
-            </h1>
-
-            <p
-              className="mt-3.5 max-w-xl text-base leading-relaxed"
-              style={{ color: "var(--ink-secondary)" }}
-            >
-              Open-source GitHub repositories ranked by recent human merges, external acceptance rate, and median turnaround.
-            </p>
-
-            {/* Instant command-style search bar above the fold */}
-            <HeroSearch />
-
-            {/* Quick preset filters */}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {quickPresets.map((preset) => (
-                <Link
-                  key={preset.label}
-                  href={preset.href}
-                  className="btn-press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
-                  style={{
-                    backgroundColor: "var(--bg-surface)",
-                    color: "var(--ink-primary)",
-                    border: "1px solid var(--border-hairline)",
-                  }}
-                >
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-7">
+              <h1
+                className="font-display text-4xl font-semibold leading-[1.01] tracking-[-0.045em] sm:text-5xl lg:text-[60px]"
+                style={{ color: "var(--ink-primary)" }}
+              >
+                <span className="inline-flex items-center gap-3 sm:gap-4">
                   <span
-                    className="h-2 w-2 rounded-full"
-                    style={{
-                      backgroundColor:
-                        preset.tone === "lime"
-                          ? "var(--accent-lime)"
-                          : "var(--accent-violet)",
-                      border: "1px solid var(--ink-primary)",
-                    }}
+                    className="inline-block h-[4px] w-10 shrink-0 sm:w-14"
+                    style={{ backgroundColor: "var(--ink-primary)" }}
                     aria-hidden="true"
                   />
-                  {preset.label}
-                </Link>
-              ))}
+                  <span>Contribute where</span>
+                </span>
+                <span className="block">PRs actually merge</span>
+              </h1>
+
+              <p
+                className="mt-3.5 max-w-xl text-base leading-relaxed"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                Open-source GitHub repositories ranked by recent human merges, external acceptance rate, and median turnaround.
+              </p>
+
+              {/* Instant command-style search bar above the fold */}
+              <HeroSearch />
+
+              {/* Quick preset filters */}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {quickPresets.map((preset) => (
+                  <Link
+                    key={preset.label}
+                    href={preset.href}
+                    className="btn-press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
+                    style={{
+                      backgroundColor: "var(--bg-surface)",
+                      color: "var(--ink-primary)",
+                      border: "1px solid var(--border-hairline)",
+                    }}
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{
+                        backgroundColor:
+                          preset.tone === "lime"
+                            ? "var(--accent-lime)"
+                            : "var(--accent-violet)",
+                        border: "1px solid var(--ink-primary)",
+                      }}
+                      aria-hidden="true"
+                    />
+                    {preset.label}
+                  </Link>
+                ))}
+              </div>
             </div>
+
+            {/* Right-hand Contribute by University card */}
+            <aside
+              aria-label="Contribute by university"
+              className="flex flex-col justify-between p-5 lg:col-span-5"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                border: "1.5px solid var(--ink-primary)",
+                borderRadius: "var(--radius-panel)",
+                boxShadow: "4px 4px 0 var(--ink-primary)",
+              }}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full"
+                      style={{
+                        backgroundColor: "var(--accent-lime)",
+                        border: "1.5px solid var(--ink-primary)",
+                      }}
+                      aria-hidden="true"
+                    >
+                      <GraduationCap className="h-4 w-4" strokeWidth={1.75} />
+                    </span>
+                    <h2
+                      className="font-display text-lg font-semibold tracking-tight"
+                      style={{ color: "var(--ink-primary)" }}
+                    >
+                      Contribute by university
+                    </h2>
+                  </div>
+                  <span
+                    className="font-mono-num rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    style={{
+                      backgroundColor: "var(--accent-violet-soft)",
+                      color: "var(--accent-violet-ink)",
+                    }}
+                  >
+                    {UNIVERSITY_CATALOG.length} campuses
+                  </span>
+                </div>
+
+                <p
+                  className="mt-2.5 text-sm leading-relaxed"
+                  style={{ color: "var(--ink-secondary)" }}
+                >
+                  Ship PRs to active repos maintained by students, clubs, and labs from top NIRF India and global universities.
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {[
+                    { slug: "iit-madras", label: "IIT Madras", tag: "NIRF" },
+                    { slug: "iit-delhi", label: "IIT Delhi", tag: "NIRF" },
+                    { slug: "iit-bombay", label: "IIT Bombay", tag: "NIRF" },
+                    { slug: "mit", label: "MIT", tag: "Global" },
+                    { slug: "uc-berkeley", label: "UC Berkeley", tag: "Global" },
+                    { slug: "waterloo", label: "Waterloo", tag: "Global" },
+                  ].map((u) => (
+                    <Link
+                      key={u.slug}
+                      href={`/universities/${u.slug}`}
+                      className="btn-press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
+                      style={{
+                        backgroundColor: "var(--bg-canvas)",
+                        color: "var(--ink-primary)",
+                        border: "1px solid var(--border-strong)",
+                      }}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{
+                          backgroundColor:
+                            u.tag === "NIRF"
+                              ? "var(--accent-lime)"
+                              : "var(--accent-violet)",
+                          border: "1px solid var(--ink-primary)",
+                        }}
+                        aria-hidden="true"
+                      />
+                      {u.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between gap-3 pt-1">
+                <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                  NIRF Engineering + Global CS rankings
+                </span>
+                <Link
+                  href="/universities"
+                  className="btn-press btn-primary shrink-0 px-4 py-2 text-xs font-medium"
+                >
+                  Browse all
+                </Link>
+              </div>
+            </aside>
           </div>
 
           {/* Real live data strip replacing static illustration */}

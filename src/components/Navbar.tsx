@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Compass, Search, BookOpen, Github } from "lucide-react";
+import { Compass, Search, GraduationCap, Github } from "lucide-react";
 import type { PublicUser } from "@/lib/auth";
 import { InspectModal } from "./InspectModal";
 import { AuthModal } from "./AuthModal";
@@ -87,6 +87,17 @@ export function Navbar() {
                 Directory
               </Link>
               <Link
+                href="/universities"
+                className="text-sm font-medium transition-colors duration-150"
+                style={{
+                  color: pathname.startsWith("/universities")
+                    ? "var(--ink-primary)"
+                    : "var(--ink-secondary)",
+                }}
+              >
+                Universities
+              </Link>
+              <Link
                 href="/methodology"
                 className="text-sm font-medium transition-colors duration-150"
                 style={{ color: "var(--ink-secondary)" }}
@@ -167,17 +178,16 @@ export function Navbar() {
           </button>
 
           <Link
-            href="/methodology"
+            href="/universities"
             className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium"
             style={{
-              color:
-                pathname === "/methodology"
-                  ? "var(--ink-primary)"
-                  : "var(--ink-muted)",
+              color: pathname.startsWith("/universities")
+                ? "var(--ink-primary)"
+                : "var(--ink-muted)",
             }}
           >
-            <BookOpen className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Scoring</span>
+            <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Campuses</span>
           </Link>
 
           <button

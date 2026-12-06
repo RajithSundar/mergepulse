@@ -135,7 +135,44 @@ export const syncRuns = sqliteTable("sync_runs", {
   finishedAt: integer("finished_at"),
 });
 
+export const universities = sqliteTable(
+  "universities",
+  {
+    slug: text("slug").primaryKey(),
+    name: text("name").notNull(),
+    shortName: text("short_name").notNull(),
+    country: text("country").notNull(),
+    rankingCategory: text("ranking_category").notNull(), // "NIRF India" | "Global"
+    rankingPosition: integer("ranking_position").notNull(),
+    domain: text("domain").notNull(),
+    githubOrgs: text("github_orgs").notNull().default("[]"), // JSON string[]
+  },
+  (table) => [
+    index("idx_unis_category").on(table.rankingCategory),
+    index("idx_unis_rank").on(table.rankingPosition),
+  ]
+);
+
+export const repoUniversities = sqliteTable(
+  "repo_universities",
+  {
+    repoId: text("repo_id")
+      .notNull()
+      .references(() => repositories.id, { onDelete: "cascade" }),
+    universitySlug: text("university_slug")
+      .notNull()
+      .references(() => universities.slug, { onDelete: "cascade" }),
+    submittedBy: text("submitted_by").notNull().default("system"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.repoId, table.universitySlug] }),
+    index("idx_repo_unis_slug").on(table.universitySlug),
+  ]
+);
+
 export type RepositoryRow = typeof repositories.$inferSelect;
 export type RepoDailyRow = typeof repoDailyActivity.$inferSelect;
 export type RepoPrSampleRow = typeof repoPrSamples.$inferSelect;
 export type SyncRunRow = typeof syncRuns.$inferSelect;
+export type UniversityRow = typeof universities.$inferSelect;
