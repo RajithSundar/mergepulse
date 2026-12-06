@@ -54,7 +54,7 @@ export function SubmitRepoModal({
         }),
       });
       const data = (await res.json()) as {
-        status?: "indexed" | "pending";
+        status?: "approved" | "pending";
         fullName?: string;
         owner?: string;
         name?: string;
@@ -66,7 +66,7 @@ export function SubmitRepoModal({
         return;
       }
 
-      if (data.status === "indexed" && data.owner && data.name) {
+      if (data.status === "approved" && data.owner && data.name) {
         onClose();
         router.push(`/repo/${data.owner}/${data.name}`);
         router.refresh();
@@ -74,7 +74,7 @@ export function SubmitRepoModal({
       }
 
       setResultMsg(
-        `Flagged ${data.fullName} for indexing. Sign in with GitHub to score and index repositories immediately.`
+        `Submitted ${data.fullName} to the moderation queue. Once a moderator approves it, it will appear live${universitySlug ? ` under ${universitySlug}` : ""}.`
       );
       setRepo("");
       setNote("");
@@ -144,9 +144,24 @@ export function SubmitRepoModal({
         >
           <Tag className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <p>
-            You can also add the GitHub topic{" "}
-            <code className="font-mono-num font-semibold">mergepulse</code> to any
-            public repository for automatic discovery during syncs.
+            Or tag your GitHub repo with{" "}
+            <code className="font-mono-num font-semibold">mergepulse</code>{" "}
+            {universitySlug ? (
+              <>
+                and{" "}
+                <code className="font-mono-num font-semibold">
+                  mergepulse-{universitySlug}
+                </code>
+              </>
+            ) : (
+              <>
+                +{" "}
+                <code className="font-mono-num font-semibold">
+                  mergepulse-&lt;uni-slug&gt;
+                </code>
+              </>
+            )}{" "}
+            in GitHub Topics. Official campus orgs auto-approve; individual repos go to human review.
           </p>
         </div>
 

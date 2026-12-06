@@ -13,6 +13,7 @@ export function Navbar() {
   const [inspectOpen, setInspectOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [user, setUser] = useState<PublicUser | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [oauthConfigured, setOauthConfigured] = useState(false);
 
   useEffect(() => {
@@ -23,11 +24,13 @@ export function Navbar() {
         (
           data: {
             user?: PublicUser | null;
+            isAdmin?: boolean;
             oauthConfigured?: boolean;
           } | null
         ) => {
           if (!active || !data) return;
           setUser(data.user ?? null);
+          setIsAdmin(Boolean(data.isAdmin));
           setOauthConfigured(Boolean(data.oauthConfigured));
         }
       )
@@ -104,6 +107,19 @@ export function Navbar() {
               >
                 Methodology
               </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin/moderation"
+                  className="text-sm font-medium transition-colors duration-150"
+                  style={{
+                    color: pathname.startsWith("/admin")
+                      ? "var(--ink-primary)"
+                      : "var(--accent-violet-ink)",
+                  }}
+                >
+                  Moderation
+                </Link>
+              )}
             </nav>
           </div>
 

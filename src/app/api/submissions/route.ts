@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getActiveGitHubToken, getSession } from "@/lib/auth";
+import { getActiveGitHubToken, getSession, isAdminLogin } from "@/lib/auth";
 import { enrichSingleRepo, parseRepoIdentifier } from "@/lib/github";
+import { isTrustedCampusOrg } from "@/lib/university-matching";
 import { getDb, ensureSchema } from "@/db";
 import { repoSubmissions, repoUniversities } from "@/db/schema";
 
@@ -44,14 +45,19 @@ export async function POST(req: NextRequest) {
   const universitySlug = parsed.data.universitySlug?.trim() || null;
   const now = Date.now();
 
-  let status: "indexed" | "pending" = "pending";
+  // Hybrid trust: auto-approve if admin OR official curated campus org; otherwise queue for moderation
+  const autoApprove =
+    isAdminLogin(session?.login) ||
+    isTrustedCampusOrg(ident.owner, universitySlug);
+
+  let status: "approved" | "pending" = "pending";
   let velocityScore: number | null = null;
 
-  if (token) {
+  if (autoApprove && token) {
     try {
       const enriched = await enrichSingleRepo(ident.owner, ident.name, token);
       if (enriched) {
-        status = "indexed";
+        status = "approved";
         velocityScore = enriched.velocityScore;
         if (universitySlug) {
           await db
@@ -59,14 +65,14 @@ export async function POST(req: NextRequest) {
             .values({
               repoId: enriched.fullName.toLowerCase(),
               universitySlug,
-              submittedBy: session?.login ?? "community",
+              submittedBy: session?.login ?? "trusted-org",
               createdAt: now,
             })
             .onConflictDoNothing();
         }
       }
     } catch {
-      // Fall back to queued submission if GitHub API rejects/throttles
+      // Fall back to pending moderation queue if enrichment fails
     }
   }
 

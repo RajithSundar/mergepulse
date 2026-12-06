@@ -4,13 +4,136 @@ import crypto from "node:crypto";
 import { desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { getActiveGitHubToken } from "@/lib/auth";
 import { getDb, ensureSchema } from "@/db";
-import { repoCandidates, repositories, syncRuns } from "@/db/schema";
+import {
+  repoCandidates,
+  repositories,
+  repoSubmissions,
+  repoUniversities,
+  syncRuns,
+} from "@/db/schema";
 import {
   ghArchiveHourUrl,
   parseGhArchiveGzipStream,
   finalizeTallies,
 } from "@/lib/gharchive";
 import { enrichRepoBatch } from "@/lib/github";
+import {
+  extractUniversitySlugFromTopics,
+  isTrustedCampusOrg,
+} from "@/lib/university-matching";
+
+/**
+ * Single GraphQL query to discover all public repos tagged with `topic:mergepulse`.
+ * Trusted campus orgs auto-approve into their university hub; individual student repos
+ * enter the `repo_submissions` moderation queue (skipping already-reviewed repos).
+ */
+async function scanMergePulseTaggedRepos(token: string) {
+  const query = `query {
+    search(query: "topic:mergepulse is:public archived:false sort:updated-desc", type: REPOSITORY, first: 50) {
+      nodes {
+        ... on Repository {
+          nameWithOwner
+          isFork
+          owner { login }
+          repositoryTopics(first: 15) {
+            nodes { topic { name } }
+          }
+        }
+      }
+    }
+  }`;
+
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "User-Agent": "MergePulse/0.1",
+    },
+    body: JSON.stringify({ query }),
+  });
+
+  if (!res.ok) return { autoApproved: 0, queuedForModeration: 0 };
+  const json = (await res.json()) as {
+    data?: {
+      search?: {
+        nodes?: Array<{
+          nameWithOwner?: string;
+          isFork?: boolean;
+          owner?: { login?: string };
+          repositoryTopics?: { nodes?: Array<{ topic: { name: string } }> };
+        }>;
+      };
+    };
+  };
+
+  const db = getDb();
+  const existingSubs = await db
+    .select({ fullName: repoSubmissions.fullName })
+    .from(repoSubmissions);
+  const seenSubs = new Set(existingSubs.map((s) => s.fullName.toLowerCase()));
+
+  const trustedBatch: Array<{
+    owner: string;
+    name: string;
+    universitySlug: string | null;
+  }> = [];
+  let queuedForModeration = 0;
+
+  for (const node of json.data?.search?.nodes ?? []) {
+    if (!node.nameWithOwner || node.isFork) continue;
+    const topics = (node.repositoryTopics?.nodes ?? []).map((t) => t.topic.name);
+    const uniSlug = extractUniversitySlugFromTopics(topics);
+    const [owner, name] = node.nameWithOwner.split("/");
+    if (!owner || !name) continue;
+
+    if (isTrustedCampusOrg(owner, uniSlug)) {
+      trustedBatch.push({ owner, name, universitySlug: uniSlug });
+    } else if (!seenSubs.has(node.nameWithOwner.toLowerCase())) {
+      seenSubs.add(node.nameWithOwner.toLowerCase());
+      await db.insert(repoSubmissions).values({
+        id: crypto.randomUUID(),
+        fullName: node.nameWithOwner,
+        universitySlug: uniSlug,
+        note: uniSlug
+          ? `Detected via GitHub topics: mergepulse + mergepulse-${uniSlug}`
+          : "Detected via GitHub topic: mergepulse",
+        submittedBy: owner,
+        status: "pending",
+        createdAt: Date.now(),
+      });
+      queuedForModeration += 1;
+    }
+  }
+
+  let autoApproved = 0;
+  for (let i = 0; i < trustedBatch.length; i += 10) {
+    const slice = trustedBatch.slice(i, i + 10);
+    const { results } = await enrichRepoBatch(
+      slice.map(({ owner, name }) => ({ owner, name })),
+      token
+    );
+    for (const r of results) {
+      const match = slice.find(
+        (s) => `${s.owner}/${s.name}`.toLowerCase() === r.fullName.toLowerCase()
+      );
+      if (match?.universitySlug) {
+        await db
+          .insert(repoUniversities)
+          .values({
+            repoId: r.fullName.toLowerCase(),
+            universitySlug: match.universitySlug,
+            submittedBy: "trusted-topic",
+            createdAt: Date.now(),
+          })
+          .onConflictDoNothing();
+      }
+      autoApproved += 1;
+    }
+  }
+
+  return { autoApproved, queuedForModeration };
+}
 
 async function discoverViaGitHubSearch(
   token: string,
@@ -240,11 +363,14 @@ export async function POST(req: NextRequest) {
       if (rem !== null && rem < 100) break;
     }
 
+    // Scan `topic:mergepulse` repos (trusted orgs auto-approve; others enter moderation queue)
+    const topicScan = await scanMergePulseTaggedRepos(token);
+
     await db
       .update(syncRuns)
       .set({
         status: "success",
-        itemsProcessed: enrichedCount,
+        itemsProcessed: enrichedCount + topicScan.autoApproved,
         rateLimitRemaining,
         finishedAt: Date.now(),
       })
@@ -253,7 +379,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       source: discoverySource,
-      enriched: enrichedCount,
+      enriched: enrichedCount + topicScan.autoApproved,
+      queuedForModeration: topicScan.queuedForModeration,
       rateLimitRemaining,
     });
   } catch (err) {

@@ -138,11 +138,22 @@ export default async function UniversityDetailPage({
         </div>
 
         {/* Sync + Submit controls */}
-        <div className="mt-8">
+        <div className="mt-8 space-y-3">
           <UniversityHubActions
             slug={university.slug}
             shortName={university.shortName}
           />
+          <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+            Students at {university.shortName}: add GitHub topics{" "}
+            <code className="font-mono-num font-semibold" style={{ color: "var(--ink-primary)" }}>
+              mergepulse
+            </code>{" "}
+            and{" "}
+            <code className="font-mono-num font-semibold" style={{ color: "var(--ink-primary)" }}>
+              mergepulse-{university.slug}
+            </code>{" "}
+            to your repository to get queued for this campus hub automatically.
+          </p>
         </div>
 
         {/* Campus Repository List */}

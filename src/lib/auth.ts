@@ -65,6 +65,16 @@ export function isGitHubOAuthConfigured(): boolean {
   );
 }
 
+export function isAdminLogin(login: string | null | undefined): boolean {
+  if (!login) return false;
+  const raw = process.env.ADMIN_GITHUB_LOGINS?.trim() || "RajithSundar";
+  const allowed = raw
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(login.toLowerCase());
+}
+
 export async function getSession(): Promise<GitHubSession | null> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
