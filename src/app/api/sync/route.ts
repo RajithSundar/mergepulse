@@ -19,6 +19,7 @@ async function discoverViaGitHubSearch(
 ): Promise<Array<{ owner: string; name: string; fullName: string }>> {
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
   const queries = [
+    `topic:mergepulse is:public archived:false sort:updated-desc`,
     `stars:>2000 pushed:>${since} is:public archived:false sort:updated-desc`,
     `stars:400..2000 pushed:>${since} is:public archived:false sort:updated-desc`,
     `good-first-issues:>3 stars:>150 pushed:>${since} is:public archived:false sort:updated-desc`,

@@ -10,6 +10,7 @@ import {
   RotateCcw,
   X,
   RefreshCw,
+  Flag,
 } from "lucide-react";
 import type { RepoListItem, RepoSort } from "@/lib/queries";
 import {
@@ -18,6 +19,7 @@ import {
   formatRelativeTime,
 } from "@/lib/metrics";
 import { Sparkline } from "./Sparkline";
+import { SubmitRepoModal } from "./SubmitRepoModal";
 
 interface DirectoryExplorerProps {
   initialItems: RepoListItem[];
@@ -109,6 +111,7 @@ export function DirectoryExplorer({
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [flagOpen, setFlagOpen] = useState(false);
 
   useEffect(() => {
     setQ(searchParams.get("q") ?? "");
@@ -260,6 +263,14 @@ export function DirectoryExplorer({
           >
             {loading ? "Updating" : `${total} repositories`}
           </p>
+          <button
+            type="button"
+            onClick={() => setFlagOpen(true)}
+            className="btn-press btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+          >
+            <Flag className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+            Flag your repo
+          </button>
           <button
             type="button"
             onClick={handleLiveSync}
@@ -1031,6 +1042,8 @@ export function DirectoryExplorer({
           </div>
         </div>
       )}
+
+      {flagOpen && <SubmitRepoModal onClose={() => setFlagOpen(false)} />}
     </section>
   );
 }

@@ -171,6 +171,38 @@ export const repoUniversities = sqliteTable(
   ]
 );
 
+export const repoSubmissions = sqliteTable(
+  "repo_submissions",
+  {
+    id: text("id").primaryKey(),
+    fullName: text("full_name").notNull(),
+    universitySlug: text("university_slug"),
+    note: text("note"),
+    submittedBy: text("submitted_by").notNull().default("anonymous"),
+    status: text("status").notNull().default("pending"), // "indexed" | "pending"
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [index("idx_submissions_status").on(table.status)]
+);
+
+export const universityRequests = sqliteTable(
+  "university_requests",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    shortName: text("short_name").notNull(),
+    country: text("country").notNull(),
+    rankingCategory: text("ranking_category").notNull().default("Community"),
+    domain: text("domain").notNull(),
+    githubOrgs: text("github_orgs").notNull().default("[]"),
+    submittedBy: text("submitted_by").notNull().default("anonymous"),
+    status: text("status").notNull().default("pending"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [index("idx_uni_req_status").on(table.status)]
+);
+
 export type RepositoryRow = typeof repositories.$inferSelect;
 export type RepoDailyRow = typeof repoDailyActivity.$inferSelect;
 export type RepoPrSampleRow = typeof repoPrSamples.$inferSelect;

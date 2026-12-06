@@ -15,6 +15,7 @@
     "sync:discover": "tsx scripts/ingest-gharchive.ts",
     "sync:enrich": "tsx scripts/enrich-github.ts",
     "sync:seed": "tsx scripts/seed-demo.ts",
+    "validate:catalog": "tsx scripts/validate-universities.ts",
     "sync:local": "tsx scripts/ingest-gharchive.ts --hours=2 && tsx scripts/enrich-github.ts --limit=30",
     "sync:all": "tsx scripts/ingest-gharchive.ts --hours=6 && tsx scripts/enrich-github.ts --limit=150"
   },

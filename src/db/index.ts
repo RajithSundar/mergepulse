@@ -149,6 +149,30 @@ export async function ensureSchema(client?: Client) {
       PRIMARY KEY (repo_id, university_slug)
     )`,
     `CREATE INDEX IF NOT EXISTS idx_repo_unis_slug ON repo_universities(university_slug)`,
+    `CREATE TABLE IF NOT EXISTS repo_submissions (
+      id TEXT PRIMARY KEY,
+      full_name TEXT NOT NULL,
+      university_slug TEXT,
+      note TEXT,
+      submitted_by TEXT NOT NULL DEFAULT 'anonymous',
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at INTEGER NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_submissions_status ON repo_submissions(status)`,
+    `CREATE TABLE IF NOT EXISTS university_requests (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL,
+      name TEXT NOT NULL,
+      short_name TEXT NOT NULL,
+      country TEXT NOT NULL,
+      ranking_category TEXT NOT NULL DEFAULT 'Community',
+      domain TEXT NOT NULL,
+      github_orgs TEXT NOT NULL DEFAULT '[]',
+      submitted_by TEXT NOT NULL DEFAULT 'anonymous',
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at INTEGER NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_uni_req_status ON university_requests(status)`,
   ];
 
   for (const sql of statements) {

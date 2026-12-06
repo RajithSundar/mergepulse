@@ -2,8 +2,9 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, GraduationCap } from "lucide-react";
+import { Search, GraduationCap, GitPullRequest } from "lucide-react";
 import type { UniversitySummary } from "@/lib/universities";
+import { AddUniversityModal } from "./AddUniversityModal";
 
 interface UniversitiesDirectoryProps {
   initialUniversities: UniversitySummary[];
@@ -14,6 +15,7 @@ export function UniversitiesDirectory({
 }: UniversitiesDirectoryProps) {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState<"all" | "NIRF India" | "Global">("all");
+  const [addUniOpen, setAddUniOpen] = useState(false);
 
   const counts = useMemo(() => {
     const nirf = initialUniversities.filter(
@@ -96,6 +98,14 @@ export function UniversitiesDirectory({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setAddUniOpen(true)}
+            className="btn-press btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium cursor-pointer"
+          >
+            <GitPullRequest className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+            Add university via PR
+          </button>
         </div>
       </div>
 
@@ -196,6 +206,8 @@ export function UniversitiesDirectory({
           })}
         </div>
       )}
+
+      {addUniOpen && <AddUniversityModal onClose={() => setAddUniOpen(false)} />}
     </div>
   );
 }
