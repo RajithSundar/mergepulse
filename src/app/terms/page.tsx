@@ -81,7 +81,7 @@ export default function TermsPage() {
               4. Intellectual property & contact
             </h2>
             <p className="mt-2">
-              The MergePulse website, design, and software are proprietary (All Rights Reserved). Indexed open-source repositories remain licensed under their own respective licenses on GitHub.
+              The MergePulse source code is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), with copyright retained by RajithSundar. The MergePulse name, brand, and logo remain the exclusive trademark of RajithSundar and may not be used for competing services without prior written permission. Indexed open-source repositories remain licensed under their own respective licenses on GitHub.
             </p>
             <p className="mt-2">
               For takedown requests, trademark concerns, or questions about these terms, contact{" "}
