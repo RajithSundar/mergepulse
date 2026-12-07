@@ -382,11 +382,20 @@ export default async function HomePage() {
             MergePulse
           </span>
           <div
-            className="flex items-center gap-6"
+            className="flex flex-wrap items-center gap-5"
             style={{ color: "var(--ink-secondary)" }}
           >
+            <Link href="/universities" className="hover:underline">
+              Universities
+            </Link>
             <Link href="/methodology" className="hover:underline">
-              Scoring methodology
+              Methodology
+            </Link>
+            <Link href="/privacy" className="hover:underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:underline">
+              Terms
             </Link>
             <span
               className="font-mono-num text-xs"

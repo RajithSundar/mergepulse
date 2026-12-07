@@ -155,13 +155,29 @@ export function AuthModal({
             </p>
 
             {oauthConfigured ? (
-              <a
-                href="/api/auth/github"
-                className="btn-press btn-primary flex w-full items-center justify-center gap-2.5 py-3 text-sm font-medium"
-              >
-                <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                Continue with GitHub
-              </a>
+              <div className="space-y-3">
+                <a
+                  href="/api/auth/github"
+                  className="btn-press btn-primary flex w-full items-center justify-center gap-2.5 py-3 text-sm font-medium"
+                >
+                  <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  Continue with GitHub
+                </a>
+                <p
+                  className="text-center text-xs"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  By signing in, you agree to our{" "}
+                  <a href="/terms" className="underline" style={{ color: "var(--ink-secondary)" }}>
+                    Terms
+                  </a>{" "}
+                  and{" "}
+                  <a href="/privacy" className="underline" style={{ color: "var(--ink-secondary)" }}>
+                    Privacy Policy
+                  </a>
+                  .
+                </p>
+              </div>
             ) : (
               <p
                 className="rounded-xl p-3.5 text-xs leading-relaxed"
