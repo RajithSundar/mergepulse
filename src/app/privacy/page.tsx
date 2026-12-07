@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             <ul className="mt-2 list-disc space-y-1.5 pl-5">
               <li>
                 <strong style={{ color: "var(--ink-primary)" }}>GitHub Sign-in (read-only):</strong>{" "}
-                When you sign in with GitHub (`read:user` scope), we receive your public GitHub username, display name, avatar URL, and an OAuth access token. Your OAuth token is stored only inside an AES-256-GCM encrypted `httpOnly` cookie in your browser and is never written to our database.
+                When you sign in with GitHub (<code className="font-mono-num">read:user</code> scope), we receive your public GitHub username, display name, avatar URL, and an OAuth access token. Your OAuth token is stored only inside an AES-256-GCM encrypted <code className="font-mono-num">httpOnly</code> cookie in your browser and is never written to our database.
               </li>
               <li>
                 <strong style={{ color: "var(--ink-primary)" }}>Voluntary submissions:</strong>{" "}
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
             </p>
             <ul className="mt-2 list-disc space-y-1.5 pl-5">
               <li>
-                <code className="font-mono-num">mp_session</code> — encrypted `httpOnly` session cookie keeping you signed in (up to 30 days, cleared immediately on sign-out).
+                <code className="font-mono-num">mp_session</code> — encrypted <code className="font-mono-num">httpOnly</code> session cookie keeping you signed in (up to 30 days, cleared immediately on sign-out).
               </li>
               <li>
                 <code className="font-mono-num">mp_oauth_state</code> — temporary 10-minute CSRF protection cookie used only during GitHub OAuth sign-in.

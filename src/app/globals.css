@@ -200,13 +200,9 @@ select:focus-visible {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.mobile-safe-main {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-}
-
-@media (min-width: 768px) {
+@media (max-width: 767px) {
   .mobile-safe-main {
-    padding-bottom: 0;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
