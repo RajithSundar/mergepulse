@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Loader2, LogOut, KeyRound, Github } from "lucide-react";
+import { X, LogOut, Github } from "lucide-react";
 import type { PublicUser } from "@/lib/auth";
 
 interface AuthModalProps {
@@ -17,9 +17,7 @@ export function AuthModal({
   onClose,
   onAuthChange,
 }: AuthModalProps) {
-  const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -28,35 +26,6 @@ export function AuthModal({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
-
-  async function handlePatSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!token.trim() || loading) return;
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch("/api/auth/pat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: token.trim() }),
-      });
-      const data = (await res.json()) as {
-        user?: PublicUser;
-        error?: string;
-      };
-      if (!res.ok || !data.user) {
-        setError(data.error ?? "Could not verify GitHub token");
-        setLoading(false);
-        return;
-      }
-      onAuthChange(data.user);
-      onClose();
-    } catch {
-      setError("Network error while verifying token");
-      setLoading(false);
-    }
-  }
 
   async function handleLogout() {
     setLoading(true);
@@ -151,13 +120,13 @@ export function AuthModal({
                   className="font-mono-num truncate text-xs"
                   style={{ color: "var(--ink-secondary)" }}
                 >
-                  @{user.login} · {user.source === "oauth" ? "OAuth session" : "Personal token"}
+                  @{user.login}
                 </p>
               </div>
             </div>
 
             <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-              Your GitHub token is stored in an encrypted httpOnly cookie and used automatically when you inspect repositories live.
+              Signing out revokes your MergePulse OAuth grant on GitHub and clears your encrypted session cookie.
             </p>
 
             <div className="flex justify-end gap-3">
@@ -181,8 +150,8 @@ export function AuthModal({
           </div>
         ) : (
           <div className="mt-4 space-y-5">
-            <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-              Connect GitHub so MergePulse can query GitHub GraphQL with your 5,000 req/hr quota when inspecting repositories on demand.
+            <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+              Sign in with GitHub (read-only) to sync live repositories, inspect any repo on demand, or flag projects for your university hub.
             </p>
 
             {oauthConfigured ? (
@@ -191,10 +160,10 @@ export function AuthModal({
                 className="btn-press btn-primary flex w-full items-center justify-center gap-2.5 py-3 text-sm font-medium"
               >
                 <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                Continue with GitHub OAuth
+                Continue with GitHub
               </a>
             ) : (
-              <div
+              <p
                 className="rounded-xl p-3.5 text-xs leading-relaxed"
                 style={{
                   backgroundColor: "var(--bg-canvas)",
@@ -202,66 +171,11 @@ export function AuthModal({
                   color: "var(--ink-secondary)",
                 }}
               >
-                <p className="font-medium" style={{ color: "var(--ink-primary)" }}>
-                  GitHub OAuth ready once keys are added
-                </p>
-                <p className="mt-1">
-                  Add <code className="font-mono-num">GITHUB_CLIENT_ID</code> and{" "}
-                  <code className="font-mono-num">GITHUB_CLIENT_SECRET</code> to{" "}
-                  <code className="font-mono-num">.env.local</code> for one-click OAuth, or connect directly with a GitHub token below.
-                </p>
-              </div>
+                GitHub OAuth is not configured on this environment yet. Add{" "}
+                <code className="font-mono-num">GITHUB_CLIENT_ID</code> and{" "}
+                <code className="font-mono-num">GITHUB_CLIENT_SECRET</code> to enable sign-in.
+              </p>
             )}
-
-            <div
-              className="border-t pt-4"
-              style={{ borderColor: "var(--border-hairline)" }}
-            >
-              <form onSubmit={handlePatSubmit} className="space-y-3">
-                <label
-                  htmlFor="github-pat-input"
-                  className="flex items-center gap-1.5 text-sm font-medium"
-                  style={{ color: "var(--ink-primary)" }}
-                >
-                  <KeyRound className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                  Connect with GitHub token
-                </label>
-                <input
-                  id="github-pat-input"
-                  type="password"
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="ghp_... or github_pat_..."
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  enterKeyHint="go"
-                  className="control-input w-full px-3.5 py-2.5 text-sm font-mono-num"
-                  disabled={loading}
-                />
-
-                {error && (
-                  <p
-                    role="alert"
-                    className="rounded-lg px-3 py-2 text-sm"
-                    style={{
-                      backgroundColor: "var(--semantic-bad-bg)",
-                      color: "var(--semantic-bad)",
-                    }}
-                  >
-                    {error}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading || token.trim().length < 20}
-                  className="btn-press btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm font-medium cursor-pointer disabled:opacity-50"
-                >
-                  {loading && <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />}
-                  {loading ? "Verifying token" : "Connect GitHub token"}
-                </button>
-              </form>
-            </div>
           </div>
         )}
       </div>

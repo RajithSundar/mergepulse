@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Readable } from "node:stream";
 import crypto from "node:crypto";
 import { desc, eq, isNull, lt, or, sql } from "drizzle-orm";
-import { getActiveGitHubToken } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { getDb, ensureSchema } from "@/db";
 import {
   repoCandidates,
@@ -200,7 +200,8 @@ async function discoverViaGitHubSearch(
 }
 
 export async function POST(req: NextRequest) {
-  const token = await getActiveGitHubToken();
+  const session = await getSession();
+  const token = session?.token;
   if (!token) {
     return NextResponse.json(
       { error: "Sign in with GitHub first to sync live repositories." },

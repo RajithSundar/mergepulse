@@ -35,8 +35,11 @@ export function Navbar() {
         }
       )
       .catch(() => {});
+    const onOpenAuth = () => setAuthOpen(true);
+    window.addEventListener("mergepulse:open-auth", onOpenAuth);
     return () => {
       active = false;
+      window.removeEventListener("mergepulse:open-auth", onOpenAuth);
     };
   }, []);
 

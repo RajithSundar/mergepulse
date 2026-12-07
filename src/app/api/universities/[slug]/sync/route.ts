@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getActiveGitHubToken, getSession } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { enrichRepoBatch } from "@/lib/github";
 import { getDb } from "@/db";
 import { repoUniversities } from "@/db/schema";
@@ -15,7 +15,8 @@ export async function POST(
     return NextResponse.json({ error: "University not found" }, { status: 404 });
   }
 
-  const token = await getActiveGitHubToken();
+  const session = await getSession();
+  const token = session?.token;
   if (!token) {
     return NextResponse.json(
       { error: "Sign in with GitHub first to sync live campus repositories." },
@@ -82,7 +83,6 @@ export async function POST(
     }
 
     const db = getDb();
-    const session = await getSession();
     let synced = 0;
 
     for (let i = 0; i < targets.length; i += 10) {

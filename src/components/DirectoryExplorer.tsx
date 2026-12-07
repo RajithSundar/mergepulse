@@ -231,6 +231,9 @@ export function DirectoryExplorer({
         error?: string;
       };
       if (!res.ok) {
+        if (res.status === 401) {
+          window.dispatchEvent(new Event("mergepulse:open-auth"));
+        }
         setSyncNotice(data.error ?? "Sync failed");
         return;
       }

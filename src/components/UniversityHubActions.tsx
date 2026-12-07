@@ -32,6 +32,9 @@ export function UniversityHubActions({
       });
       const data = (await res.json()) as { synced?: number; error?: string };
       if (!res.ok) {
+        if (res.status === 401) {
+          window.dispatchEvent(new Event("mergepulse:open-auth"));
+        }
         setError(data.error ?? "Failed to sync campus repos");
         return;
       }
