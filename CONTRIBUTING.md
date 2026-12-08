@@ -1,4 +1,4 @@
-# Contributing to MergePulse
+# Contributing to MergeTank
 
 We welcome pull requests — especially from students adding their universities and campus coding clubs!
 
@@ -7,7 +7,7 @@ We welcome pull requests — especially from students adding their universities 
 Before your first pull request can be merged, you must sign our [Contributor License Agreement (`CLA.md`)](./CLA.md).
 
 - You keep full copyright ownership of your contributions.
-- Signing grants MergePulse a license (including sublicensing/dual-licensing rights) so the project can remain sustainably maintained.
+- Signing grants MergeTank a license (including sublicensing/dual-licensing rights) so the project can remain sustainably maintained.
 - **How to sign:** When you open your first PR, our automated CLA check will post a comment. Reply with:
   ```text
   I have read the CLA Document and I hereby sign the CLA
@@ -38,8 +38,8 @@ Before your first pull request can be merged, you must sign our [Contributor Lic
 
 ## Getting Your Campus Repo Listed
 Add two GitHub Topics to your public repository:
-- `mergepulse`
-- `mergepulse-<your-university-slug>` (for example, `mergepulse-iit-madras` or `mergepulse-mit`)
+- `mergetank`
+- `mergetank-<your-university-slug>` (for example, `mergetank-iit-madras` or `mergetank-mit`)
 
 Official curated campus orgs are auto-approved; individual student repositories enter our human moderation queue.
 

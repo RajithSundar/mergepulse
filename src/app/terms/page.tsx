@@ -3,9 +3,9 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata = {
-  title: "Terms of Use — MergePulse",
+  title: "Terms of Use — MergeTank",
   description:
-    "Terms of use, non-affiliation notice, and acceptable use rules for MergePulse.",
+    "Terms of use, non-affiliation notice, and acceptable use rules for MergeTank.",
 };
 
 export default function TermsPage() {
@@ -45,7 +45,7 @@ export default function TermsPage() {
               1. Independent project & non-affiliation
             </h2>
             <p className="mt-2">
-              MergePulse is an independent open-source discovery tool. MergePulse is not affiliated with, endorsed by, or sponsored by GitHub, Inc. or any university, institute, or student organization listed on the platform (including NIRF India and global universities). All university names, repository names, and trademarks belong to their respective owners.
+              MergeTank is an independent open-source discovery tool. MergeTank is not affiliated with, endorsed by, or sponsored by GitHub, Inc. or any university, institute, or student organization listed on the platform (including NIRF India and global universities). All university names, repository names, and trademarks belong to their respective owners.
             </p>
           </section>
 
@@ -69,7 +69,7 @@ export default function TermsPage() {
               3. Acceptable use & moderation
             </h2>
             <p className="mt-2">
-              You agree not to abuse MergePulse sync endpoints, submit spam or misleading repository entries, or attempt to bypass authentication or rate limits. Moderators may approve, reject, or remove any submitted repository or university listing at their discretion.
+              You agree not to abuse MergeTank sync endpoints, submit spam or misleading repository entries, or attempt to bypass authentication or rate limits. Moderators may approve, reject, or remove any submitted repository or university listing at their discretion.
             </p>
           </section>
 
@@ -81,7 +81,7 @@ export default function TermsPage() {
               4. Intellectual property & contact
             </h2>
             <p className="mt-2">
-              The MergePulse source code is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), with copyright retained by RajithSundar. The MergePulse name, brand, and logo remain the exclusive trademark of RajithSundar and may not be used for competing services without prior written permission. Indexed open-source repositories remain licensed under their own respective licenses on GitHub.
+              The MergeTank source code is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), with copyright retained by RajithSundar. The MergeTank name, brand, and logo remain the exclusive trademark of RajithSundar and may not be used for competing services without prior written permission. Indexed open-source repositories remain licensed under their own respective licenses on GitHub.
             </p>
             <p className="mt-2">
               For takedown requests, trademark concerns, or questions about these terms, contact{" "}

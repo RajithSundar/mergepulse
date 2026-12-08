@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Sign in with GitHub first so MergePulse can query GitHub GraphQL with your token.",
+          "Sign in with GitHub first so MergeTank can query GitHub GraphQL with your token.",
       },
       { status: 401 }
     );

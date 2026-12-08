@@ -50,7 +50,7 @@ export default function MethodologyPage() {
           className="font-display mt-6 text-4xl font-semibold tracking-tight"
           style={{ color: "var(--ink-primary)" }}
         >
-          How MergePulse scores repositories
+          How MergeTank scores repositories
         </h1>
         <p className="mt-3 text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
           Star counts and recent commits often mislead contributors. A repository can have thousands of stars while ignoring external pull requests, or merge dozens of Dependabot PRs every week with zero human review.

@@ -8,7 +8,7 @@ interface AddUniversityModalProps {
 }
 
 const REPO_EDIT_URL =
-  "https://github.com/RajithSundar/mergepulse/edit/main/data-catalog/universities.json";
+  "https://github.com/RajithSundar/mergetank/edit/main/data-catalog/universities.json";
 
 function slugify(value: string): string {
   return value

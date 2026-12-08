@@ -1,4 +1,4 @@
-name: Sync MergePulse Index
+name: Sync MergeTank Index
 
 on:
   schedule:

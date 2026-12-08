@@ -23,13 +23,13 @@ import {
 } from "@/lib/university-matching";
 
 /**
- * Single GraphQL query to discover all public repos tagged with `topic:mergepulse`.
+ * Single GraphQL query to discover all public repos tagged with `topic:mergetank`.
  * Trusted campus orgs auto-approve into their university hub; individual student repos
  * enter the `repo_submissions` moderation queue (skipping already-reviewed repos).
  */
-async function scanMergePulseTaggedRepos(token: string) {
+async function scanMergeTankTaggedRepos(token: string) {
   const query = `query {
-    search(query: "topic:mergepulse is:public archived:false sort:updated-desc", type: REPOSITORY, first: 50) {
+    search(query: "topic:mergetank is:public archived:false sort:updated-desc", type: REPOSITORY, first: 50) {
       nodes {
         ... on Repository {
           nameWithOwner
@@ -48,7 +48,7 @@ async function scanMergePulseTaggedRepos(token: string) {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
-      "User-Agent": "MergePulse/0.1",
+      "User-Agent": "MergeTank/0.1",
     },
     body: JSON.stringify({ query }),
   });
@@ -96,8 +96,8 @@ async function scanMergePulseTaggedRepos(token: string) {
         fullName: node.nameWithOwner,
         universitySlug: uniSlug,
         note: uniSlug
-          ? `Detected via GitHub topics: mergepulse + mergepulse-${uniSlug}`
-          : "Detected via GitHub topic: mergepulse",
+          ? `Detected via GitHub topics: mergetank + mergetank-${uniSlug}`
+          : "Detected via GitHub topic: mergetank",
         submittedBy: owner,
         status: "pending",
         createdAt: Date.now(),
@@ -142,7 +142,7 @@ async function discoverViaGitHubSearch(
 ): Promise<Array<{ owner: string; name: string; fullName: string }>> {
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
   const queries = [
-    `topic:mergepulse is:public archived:false sort:updated-desc`,
+    `topic:mergetank is:public archived:false sort:updated-desc`,
     `stars:>2000 pushed:>${since} is:public archived:false sort:updated-desc`,
     `stars:400..2000 pushed:>${since} is:public archived:false sort:updated-desc`,
     `good-first-issues:>3 stars:>150 pushed:>${since} is:public archived:false sort:updated-desc`,
@@ -169,7 +169,7 @@ async function discoverViaGitHubSearch(
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
-        "User-Agent": "MergePulse/0.1",
+        "User-Agent": "MergeTank/0.1",
       },
       body: JSON.stringify({ query }),
     });
@@ -264,7 +264,7 @@ export async function POST(req: NextRequest) {
         const url = ghArchiveHourUrl(target);
         try {
           const res = await fetch(url, {
-            headers: { "User-Agent": "MergePulse/0.1" },
+            headers: { "User-Agent": "MergeTank/0.1" },
             signal: AbortSignal.timeout(20_000),
           });
           if (!res.ok || !res.body) continue;
@@ -364,8 +364,8 @@ export async function POST(req: NextRequest) {
       if (rem !== null && rem < 100) break;
     }
 
-    // Scan `topic:mergepulse` repos (trusted orgs auto-approve; others enter moderation queue)
-    const topicScan = await scanMergePulseTaggedRepos(token);
+    // Scan `topic:mergetank` repos (trusted orgs auto-approve; others enter moderation queue)
+    const topicScan = await scanMergeTankTaggedRepos(token);
 
     await db
       .update(syncRuns)

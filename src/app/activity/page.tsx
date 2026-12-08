@@ -18,9 +18,9 @@ import { computeActivitySummary } from "@/lib/activity";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Activity & Leaderboard — MergePulse",
+  title: "Activity & Leaderboard — MergeTank",
   description:
-    "Track your open-source PR streak with a 16-week green contribution bar and climb the MergePulse global activeness leaderboard.",
+    "Track your open-source PR streak with a 16-week green contribution bar and climb the MergeTank global activeness leaderboard.",
 };
 
 export default async function ActivityPage() {

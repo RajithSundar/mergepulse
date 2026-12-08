@@ -233,7 +233,7 @@ export function DirectoryExplorer({
       };
       if (!res.ok) {
         if (res.status === 401) {
-          window.dispatchEvent(new Event("mergepulse:open-auth"));
+          window.dispatchEvent(new Event("mergetank:open-auth"));
         }
         setSyncNotice(data.error ?? "Sync failed");
         return;

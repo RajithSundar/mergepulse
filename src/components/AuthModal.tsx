@@ -126,7 +126,7 @@ export function AuthModal({
             </div>
 
             <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-              Signing out revokes your MergePulse OAuth grant on GitHub and clears your encrypted session cookie.
+              Signing out revokes your MergeTank OAuth grant on GitHub and clears your encrypted session cookie.
             </p>
 
             <div className="flex justify-end gap-3">

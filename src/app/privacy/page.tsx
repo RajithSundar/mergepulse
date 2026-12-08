@@ -3,9 +3,9 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata = {
-  title: "Privacy Policy — MergePulse",
+  title: "Privacy Policy — MergeTank",
   description:
-    "How MergePulse handles GitHub OAuth sessions, strictly necessary cookies, and public open-source data.",
+    "How MergeTank handles GitHub OAuth sessions, strictly necessary cookies, and public open-source data.",
 };
 
 export default function PrivacyPage() {
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
               1. Data we collect
             </h2>
             <p className="mt-2">
-              MergePulse is designed to collect the minimum data needed to operate:
+              MergeTank is designed to collect the minimum data needed to operate:
             </p>
             <ul className="mt-2 list-disc space-y-1.5 pl-5">
               <li>
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong style={{ color: "var(--ink-primary)" }}>Public repository metadata:</strong>{" "}
-                MergePulse indexes publicly available open-source GitHub repository statistics from GH Archive and the GitHub GraphQL API.
+                MergeTank indexes publicly available open-source GitHub repository statistics from GH Archive and the GitHub GraphQL API.
               </li>
             </ul>
           </section>
@@ -75,14 +75,14 @@ export default function PrivacyPage() {
               2. Cookies
             </h2>
             <p className="mt-2">
-              MergePulse uses only two strictly necessary cookies:
+              MergeTank uses only two strictly necessary cookies:
             </p>
             <ul className="mt-2 list-disc space-y-1.5 pl-5">
               <li>
-                <code className="font-mono-num">mp_session</code> — encrypted <code className="font-mono-num">httpOnly</code> session cookie keeping you signed in (up to 30 days, cleared immediately on sign-out).
+                <code className="font-mono-num">mt_session</code> — encrypted <code className="font-mono-num">httpOnly</code> session cookie keeping you signed in (up to 30 days, cleared immediately on sign-out).
               </li>
               <li>
-                <code className="font-mono-num">mp_oauth_state</code> — temporary 10-minute CSRF protection cookie used only during GitHub OAuth sign-in.
+                <code className="font-mono-num">mt_oauth_state</code> — temporary 10-minute CSRF protection cookie used only during GitHub OAuth sign-in.
               </li>
             </ul>
             <p className="mt-2">
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
               3. Infrastructure & third-party services
             </h2>
             <p className="mt-2">
-              MergePulse relies on the following service providers: Vercel (web hosting, edge delivery, and cookie-free aggregated Web Analytics / Speed Insights), Turso (database storage), GitHub (OAuth authentication and public GraphQL API), GH Archive (public GitHub event archive), and Google Fonts (web typography). Standard request metadata such as IP addresses may be processed by these providers to deliver the service.
+              MergeTank relies on the following service providers: Vercel (web hosting, edge delivery, and cookie-free aggregated Web Analytics / Speed Insights), Turso (database storage), GitHub (OAuth authentication and public GraphQL API), GH Archive (public GitHub event archive), and Google Fonts (web typography). Standard request metadata such as IP addresses may be processed by these providers to deliver the service.
             </p>
           </section>
 
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
               4. Revocation, deletion & your rights
             </h2>
             <p className="mt-2">
-              You can revoke MergePulse&apos;s access to your GitHub account at any time by clicking <strong style={{ color: "var(--ink-primary)" }}>Sign out</strong> inside MergePulse (which revokes your GitHub OAuth grant immediately and deletes your session cookie) or from your GitHub Authorized OAuth Apps settings.
+              You can revoke MergeTank&apos;s access to your GitHub account at any time by clicking <strong style={{ color: "var(--ink-primary)" }}>Sign out</strong> inside MergeTank (which revokes your GitHub OAuth grant immediately and deletes your session cookie) or from your GitHub Authorized OAuth Apps settings.
             </p>
             <p className="mt-2">
               To request deletion of a submission, removal of an indexed repository, or to exercise rights under GDPR, India&apos;s DPDP Act, or CCPA, email{" "}

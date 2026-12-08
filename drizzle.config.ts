@@ -6,7 +6,7 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "turso",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "file:./data/mergepulse.db",
+    url: process.env.DATABASE_URL ?? "file:./data/mergetank.db",
     authToken: process.env.DATABASE_AUTH_TOKEN,
   },
 });

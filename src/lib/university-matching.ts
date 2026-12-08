@@ -18,7 +18,7 @@ const SLUG_SET = new Set(CATALOG_UNIVERSITIES.map((u) => u.slug.toLowerCase()));
 
 /**
  * Extracts a valid university slug from GitHub repository topics.
- * Recognizes `mergepulse-<slug>` (e.g. `mergepulse-iit-madras`, `mergepulse-mit`).
+ * Recognizes `mergetank-<slug>` (e.g. `mergetank-iit-madras`, `mergetank-mit`).
  */
 export function extractUniversitySlugFromTopics(
   topics: string[],
@@ -26,8 +26,8 @@ export function extractUniversitySlugFromTopics(
 ): string | null {
   for (const raw of topics) {
     const t = raw.toLowerCase().trim();
-    if (!t.startsWith("mergepulse-")) continue;
-    const candidate = t.slice("mergepulse-".length);
+    if (!t.startsWith("mergetank-")) continue;
+    const candidate = t.slice("mergetank-".length);
     if (candidate && knownSlugs.has(candidate)) {
       return candidate;
     }

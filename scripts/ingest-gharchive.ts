@@ -48,7 +48,7 @@ async function main() {
       console.log(`[discover] Fetching ${url}`);
 
       const res = await fetch(url, {
-        headers: { "User-Agent": "MergePulse/0.1" },
+        headers: { "User-Agent": "MergeTank/0.1" },
       });
       if (!res.ok || !res.body) {
         console.warn(`[discover] Skipping ${url} (HTTP ${res.status})`);

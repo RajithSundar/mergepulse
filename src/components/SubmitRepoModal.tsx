@@ -116,7 +116,7 @@ export function SubmitRepoModal({
               className="font-display text-xl font-semibold"
               style={{ color: "var(--ink-primary)" }}
             >
-              Flag a repo for MergePulse
+              Flag a repo for MergeTank
             </h2>
             <p className="mt-1 text-sm" style={{ color: "var(--ink-secondary)" }}>
               Submit your project or campus club repo so contributors can find and merge PRs.
@@ -145,19 +145,19 @@ export function SubmitRepoModal({
           <Tag className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <p>
             Or tag your GitHub repo with{" "}
-            <code className="font-mono-num font-semibold">mergepulse</code>{" "}
+            <code className="font-mono-num font-semibold">mergetank</code>{" "}
             {universitySlug ? (
               <>
                 and{" "}
                 <code className="font-mono-num font-semibold">
-                  mergepulse-{universitySlug}
+                  mergetank-{universitySlug}
                 </code>
               </>
             ) : (
               <>
                 +{" "}
                 <code className="font-mono-num font-semibold">
-                  mergepulse-&lt;uni-slug&gt;
+                  mergetank-&lt;uni-slug&gt;
                 </code>
               </>
             )}{" "}

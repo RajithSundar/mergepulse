@@ -36,10 +36,10 @@ export function Navbar() {
       )
       .catch(() => {});
     const onOpenAuth = () => setAuthOpen(true);
-    window.addEventListener("mergepulse:open-auth", onOpenAuth);
+    window.addEventListener("mergetank:open-auth", onOpenAuth);
     return () => {
       active = false;
-      window.removeEventListener("mergepulse:open-auth", onOpenAuth);
+      window.removeEventListener("mergetank:open-auth", onOpenAuth);
     };
   }, []);
 
@@ -80,7 +80,7 @@ export function Navbar() {
                 </svg>
               </span>
               <span className="font-display text-lg font-semibold">
-                MergePulse
+                MergeTank
               </span>
             </Link>
 

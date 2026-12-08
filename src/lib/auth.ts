@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
-export const SESSION_COOKIE = "mp_session";
-export const OAUTH_STATE_COOKIE = "mp_oauth_state";
+export const SESSION_COOKIE = "mt_session";
+export const OAUTH_STATE_COOKIE = "mt_oauth_state";
 
 export interface GitHubSession {
   login: string;
@@ -24,7 +24,7 @@ function getEncryptionKey(): Buffer {
   if (!envSecret && process.env.NODE_ENV === "production") {
     throw new Error("SESSION_SECRET must be set in production");
   }
-  const secret = envSecret || `mergepulse-local-dev-key-${process.cwd()}`;
+  const secret = envSecret || `mergetank-local-dev-key-${process.cwd()}`;
   return crypto.createHash("sha256").update(secret).digest();
 }
 
@@ -114,7 +114,7 @@ export async function fetchGitHubUserProfile(token: string): Promise<{
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
-      "User-Agent": "MergePulse/0.1",
+      "User-Agent": "MergeTank/0.1",
     },
     cache: "no-store",
   });
@@ -159,7 +159,7 @@ export async function revokeGitHubGrant(token: string): Promise<boolean> {
           Authorization: `Basic ${basic}`,
           Accept: "application/vnd.github+json",
           "Content-Type": "application/json",
-          "User-Agent": "MergePulse/0.1",
+          "User-Agent": "MergeTank/0.1",
         },
         body: JSON.stringify({ access_token: token }),
       }

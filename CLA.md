@@ -1,6 +1,6 @@
-# MergePulse Contributor License Agreement (v1.0)
+# MergeTank Contributor License Agreement (v1.0)
 
-Thank you for your interest in contributing to **MergePulse** (the "Project"), maintained by **Rajith Sundar** (`@RajithSundar`, the "Maintainer").
+Thank you for your interest in contributing to **MergeTank** (the "Project"), maintained by **Rajith Sundar** (`@RajithSundar`, the "Maintainer").
 
 This Contributor License Agreement ("Agreement") documents the rights granted by contributors to the Maintainer. To make this document effective, please sign it by commenting on your pull request as described at the bottom of this page. This is a legally binding document, so please read it carefully before agreeing to it.
 
@@ -37,11 +37,11 @@ UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING, YOU PROVIDE YOUR CONT
 
 ## 6. Trademarks
 
-This Agreement does not grant You any right to use the **MergePulse** name, logo, or trademarks, except as reasonably and customarily required to describe the origin of the Project.
+This Agreement does not grant You any right to use the **MergeTank** name, logo, or trademarks, except as reasonably and customarily required to describe the origin of the Project.
 
 ## 7. How to Sign
 
-When you open your first pull request to `RajithSundar/mergepulse`, our automated CLA check will comment on the pull request. To sign this Agreement electronically, post the following exact comment on your pull request:
+When you open your first pull request to `RajithSundar/mergetank`, our automated CLA check will comment on the pull request. To sign this Agreement electronically, post the following exact comment on your pull request:
 
 ```text
 I have read the CLA Document and I hereby sign the CLA

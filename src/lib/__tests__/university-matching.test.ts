@@ -5,15 +5,15 @@ import {
 } from "../university-matching";
 
 describe("university topic & trust matching", () => {
-  it("extracts valid mergepulse-<slug> topics and ignores unknown ones", () => {
+  it("extracts valid mergetank-<slug> topics and ignores unknown ones", () => {
     expect(
-      extractUniversitySlugFromTopics(["mergepulse", "mergepulse-iit-madras", "rust"])
+      extractUniversitySlugFromTopics(["mergetank", "mergetank-iit-madras", "rust"])
     ).toBe("iit-madras");
     expect(
-      extractUniversitySlugFromTopics(["mergepulse", "mergepulse-mit"])
+      extractUniversitySlugFromTopics(["mergetank", "mergetank-mit"])
     ).toBe("mit");
     expect(
-      extractUniversitySlugFromTopics(["mergepulse", "mergepulse-fake-uni-999"])
+      extractUniversitySlugFromTopics(["mergetank", "mergetank-fake-uni-999"])
     ).toBeNull();
     expect(extractUniversitySlugFromTopics(["typescript", "cli"])).toBeNull();
   });

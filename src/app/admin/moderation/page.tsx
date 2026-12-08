@@ -34,7 +34,7 @@ export default async function ModerationPage() {
             href="/"
             className="btn-press btn-primary mt-6 inline-block px-5 py-2.5 text-sm font-medium"
           >
-            Back to MergePulse
+            Back to MergeTank
           </Link>
         </main>
       </div>
@@ -110,7 +110,7 @@ export default async function ModerationPage() {
               Moderation queue
             </h1>
             <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-              Review student-flagged repos (from topic:mergepulse or submissions) and campus requests
+              Review student-flagged repos (from topic:mergetank or submissions) and campus requests
             </p>
           </div>
         </div>

@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   cla:
-    name: MergePulse CLA
+    name: MergeTank CLA
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'pull_request_target' ||
@@ -31,8 +31,8 @@ jobs:
             const SIGNATURES_PATH = ".github/cla-signatures.json";
             const SIGNATURES_BRANCH = "cla-signatures";
             const CLA_VERSION = "1.0";
-            const STATUS_CONTEXT = "MergePulse CLA";
-            const COMMENT_MARKER = "<!-- mergepulse-cla-check -->";
+            const STATUS_CONTEXT = "MergeTank CLA";
+            const COMMENT_MARKER = "<!-- mergetank-cla-check -->";
             const EXEMPT_LOGINS = new Set([
               "rajithsundar",
               "dependabot[bot]",
@@ -191,7 +191,7 @@ jobs:
                 });
 
                 await upsertBotComment(
-                  `Thank you @${authorLogin}! Your signature for the [MergePulse Contributor License Agreement (v${CLA_VERSION})](https://github.com/${owner}/${repo}/blob/main/CLA.md) has been recorded.`
+                  `Thank you @${authorLogin}! Your signature for the [MergeTank Contributor License Agreement (v${CLA_VERSION})](https://github.com/${owner}/${repo}/blob/main/CLA.md) has been recorded.`
                 );
                 await setStatus("success", `CLA signed by @${authorLogin}`);
                 core.info(`Recorded CLA signature for @${authorLogin}.`);
@@ -206,7 +206,7 @@ jobs:
             // Unsigned pull_request_target event: post instructions & fail check
             await upsertBotComment(
               [
-                `Hi @${authorLogin}, thanks for your contribution to **MergePulse**!`,
+                `Hi @${authorLogin}, thanks for your contribution to **MergeTank**!`,
                 "",
                 `Before we can merge this pull request, please read our [Contributor License Agreement (v${CLA_VERSION})](https://github.com/${owner}/${repo}/blob/main/CLA.md) and sign it by replying to this PR with the following exact comment:`,
                 "",
@@ -219,6 +219,6 @@ jobs:
             );
             await setStatus(
               "failure",
-              `@${authorLogin} must sign the MergePulse CLA before merge`
+              `@${authorLogin} must sign the MergeTank CLA before merge`
             );
-            core.setFailed(`@${authorLogin} has not signed the MergePulse CLA yet.`);
+            core.setFailed(`@${authorLogin} has not signed the MergeTank CLA yet.`);

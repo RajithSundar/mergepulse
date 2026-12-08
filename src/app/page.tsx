@@ -379,7 +379,7 @@ export default async function HomePage() {
             className="font-display font-medium"
             style={{ color: "var(--ink-primary)" }}
           >
-            MergePulse
+            MergeTank
           </span>
           <div
             className="flex flex-wrap items-center gap-5"

@@ -81,7 +81,7 @@ export function ActivityDashboard({
     try {
       const res = await fetch("/api/activity/sync", { method: "POST" });
       if (res.status === 401) {
-        window.dispatchEvent(new CustomEvent("mergepulse:open-auth"));
+        window.dispatchEvent(new CustomEvent("mergetank:open-auth"));
         setSyncError("Sign in with GitHub to sync your PR activity.");
         return;
       }
@@ -139,7 +139,7 @@ export function ActivityDashboard({
             className="mt-2 text-base leading-relaxed"
             style={{ color: "var(--ink-secondary)" }}
           >
-            Click through any repo on MergePulse to contribute, then sync your
+            Click through any repo on MergeTank to contribute, then sync your
             GitHub PRs to fill your green bar and climb the global activeness
             leaderboard.
           </p>
@@ -164,7 +164,7 @@ export function ActivityDashboard({
             <button
               type="button"
               onClick={() =>
-                window.dispatchEvent(new CustomEvent("mergepulse:open-auth"))
+                window.dispatchEvent(new CustomEvent("mergetank:open-auth"))
               }
               className="btn-press btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium cursor-pointer"
             >
@@ -336,7 +336,7 @@ export function ActivityDashboard({
 
               <div className="surface-card flex flex-col justify-between p-4">
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  Via MergePulse
+                  Via MergeTank
                 </p>
                 <p
                   className="font-display font-mono-num mt-1.5 text-2xl font-semibold"
@@ -448,7 +448,7 @@ export function ActivityDashboard({
                                 color: "var(--ink-primary)",
                               }}
                             >
-                              Via MergePulse
+                              Via MergeTank
                             </span>
                           )}
                         </div>
@@ -469,7 +469,7 @@ export function ActivityDashboard({
             <div className="surface-card p-5 sm:p-6 lg:col-span-5">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 className="font-display text-lg font-semibold">
-                  Tracked from MergePulse
+                  Tracked from MergeTank
                 </h2>
                 <Link
                   href="/#directory"
@@ -486,10 +486,10 @@ export function ActivityDashboard({
                   style={{ color: "var(--ink-secondary)" }}
                 >
                   When you click a repository&apos;s GitHub or Good First Issues
-                  link on MergePulse, it appears here automatically so your
+                  link on MergeTank, it appears here automatically so your
                   future PRs earn the{" "}
                   <strong style={{ color: "var(--ink-primary)" }}>
-                    Via MergePulse
+                    Via MergeTank
                   </strong>{" "}
                   bonus.
                 </p>
@@ -575,14 +575,14 @@ export function ActivityDashboard({
               >
                 Sign in with read-only GitHub OAuth to unlock your 16-week green
                 contribution bar, automatic click attribution when you start
-                contributing to MergePulse repos, and a spot on the global
+                contributing to MergeTank repos, and a spot on the global
                 leaderboard below.
               </p>
             </div>
             <button
               type="button"
               onClick={() =>
-                window.dispatchEvent(new CustomEvent("mergepulse:open-auth"))
+                window.dispatchEvent(new CustomEvent("mergetank:open-auth"))
               }
               className="btn-press btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium cursor-pointer"
             >
@@ -615,7 +615,7 @@ export function ActivityDashboard({
             </h2>
           </div>
           <p className="font-mono-num text-xs" style={{ color: "var(--ink-muted)" }}>
-            Score = 10× merged + 5× via MergePulse + 2× open + 3× streak
+            Score = 10× merged + 5× via MergeTank + 2× open + 3× streak
           </p>
         </div>
 
@@ -649,7 +649,7 @@ export function ActivityDashboard({
               <div className="col-span-4">Contributor</div>
               <div className="col-span-2 text-right">Streak</div>
               <div className="col-span-2 text-right">Merged (90d)</div>
-              <div className="col-span-1 text-right">Via MP</div>
+              <div className="col-span-1 text-right">Via MT</div>
               <div className="col-span-2 text-right">Score</div>
             </div>
 

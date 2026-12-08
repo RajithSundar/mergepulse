@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "MergePulse — Find GitHub repos that actually merge PRs",
+  title: "MergeTank — Find GitHub repos that actually merge PRs",
   description:
     "Search open-source GitHub repositories ranked by human PR merge frequency, external contributor acceptance rate, and median time to merge.",
 };
