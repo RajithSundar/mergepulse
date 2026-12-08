@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, gt } from "drizzle-orm";
 import { Navbar } from "@/components/Navbar";
 import {
   ActivityDashboard,
@@ -31,6 +31,7 @@ export default async function ActivityPage() {
   const leaderboardRows = await db
     .select()
     .from(userProfiles)
+    .where(gt(userProfiles.lastSyncedAt, 0))
     .orderBy(desc(userProfiles.activityScore), desc(userProfiles.mergedPrs90d))
     .limit(50);
 
@@ -89,7 +90,10 @@ export default async function ActivityPage() {
       login: session.login,
       name: session.name ?? session.login,
       avatarUrl: session.avatarUrl,
-      lastSyncedAt: profileRows[0]?.lastSyncedAt ?? null,
+      lastSyncedAt:
+        profileRows[0]?.lastSyncedAt && profileRows[0].lastSyncedAt > 0
+          ? profileRows[0].lastSyncedAt
+          : null,
       summary,
       contributions: contribRows.slice(0, 20).map((c) => ({
         id: c.id,

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, gt } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 import { getDb, ensureSchema } from "@/db";
 import {
@@ -17,6 +17,7 @@ export async function GET() {
   const leaderboard = await db
     .select()
     .from(userProfiles)
+    .where(gt(userProfiles.lastSyncedAt, 0))
     .orderBy(desc(userProfiles.activityScore), desc(userProfiles.mergedPrs90d))
     .limit(50);
 
@@ -68,7 +69,15 @@ export async function GET() {
       login: session.login,
       name: session.name ?? session.login,
       avatarUrl: session.avatarUrl,
-      profile: profileRows[0] ?? null,
+      profile: profileRows[0]
+        ? {
+            ...profileRows[0],
+            lastSyncedAt:
+              profileRows[0].lastSyncedAt > 0
+                ? profileRows[0].lastSyncedAt
+                : null,
+          }
+        : null,
       summary,
       contributions: contribRows.slice(0, 20),
       trackedRepos: trackedRows,

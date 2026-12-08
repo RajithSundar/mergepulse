@@ -6,6 +6,8 @@ import {
   OAUTH_STATE_COOKIE,
   SESSION_COOKIE,
 } from "@/lib/auth";
+import { getDb, ensureSchema } from "@/db";
+import { userProfiles } from "@/db/schema";
 
 function getRequestOrigin(req: NextRequest): string {
   const proto =
@@ -56,6 +58,30 @@ export async function GET(req: NextRequest) {
     }
 
     const profile = await fetchGitHubUserProfile(tokenJson.access_token);
+
+    // Persist public GitHub profile in Turso on sign-in (never stores OAuth token)
+    try {
+      await ensureSchema();
+      const db = getDb();
+      await db
+        .insert(userProfiles)
+        .values({
+          login: profile.login.toLowerCase(),
+          name: profile.name ?? profile.login,
+          avatarUrl: profile.avatarUrl ?? "",
+          lastSyncedAt: 0,
+        })
+        .onConflictDoUpdate({
+          target: userProfiles.login,
+          set: {
+            name: profile.name ?? profile.login,
+            avatarUrl: profile.avatarUrl ?? "",
+          },
+        });
+    } catch (dbErr) {
+      console.error("[GET /api/auth/github/callback] profile upsert failed", dbErr);
+    }
+
     const sealed = encryptSession({
       ...profile,
       token: tokenJson.access_token,

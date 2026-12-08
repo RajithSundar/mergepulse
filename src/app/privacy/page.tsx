@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="font-mono-num mt-2 text-xs" style={{ color: "var(--ink-muted)" }}>
-          Last updated: December 7, 2026
+          Last updated: December 8, 2026
         </p>
 
         <div
@@ -50,7 +50,11 @@ export default function PrivacyPage() {
             <ul className="mt-2 list-disc space-y-1.5 pl-5">
               <li>
                 <strong style={{ color: "var(--ink-primary)" }}>GitHub Sign-in (read-only):</strong>{" "}
-                When you sign in with GitHub (<code className="font-mono-num">read:user</code> scope), we receive your public GitHub username, display name, avatar URL, and an OAuth access token. Your OAuth token is stored only inside an AES-256-GCM encrypted <code className="font-mono-num">httpOnly</code> cookie in your browser and is never written to our database.
+                When you sign in with GitHub (<code className="font-mono-num">read:user</code> scope), we store your public GitHub username, display name, and avatar URL in our database, and keep your OAuth access token only inside an AES-256-GCM encrypted <code className="font-mono-num">httpOnly</code> cookie in your browser (never written to our database).
+              </li>
+              <li>
+                <strong style={{ color: "var(--ink-primary)" }}>Contribution activity &amp; leaderboard:</strong>{" "}
+                When signed in, clicking outbound repository links records the repository name so we can attribute future public PRs. If you click <strong style={{ color: "var(--ink-primary)" }}>Sync my GitHub activity</strong>, we store your public PR counts, streaks, and activity score for the public leaderboard.
               </li>
               <li>
                 <strong style={{ color: "var(--ink-primary)" }}>Voluntary submissions:</strong>{" "}
@@ -94,7 +98,7 @@ export default function PrivacyPage() {
               3. Infrastructure & third-party services
             </h2>
             <p className="mt-2">
-              MergePulse relies on the following service providers: Vercel (web hosting and edge delivery), Turso (database storage), GitHub (OAuth authentication and public GraphQL API), GH Archive (public GitHub event archive), and Google Fonts (web typography). Standard request metadata such as IP addresses may be processed by these providers to deliver the service.
+              MergePulse relies on the following service providers: Vercel (web hosting, edge delivery, and cookie-free aggregated Web Analytics / Speed Insights), Turso (database storage), GitHub (OAuth authentication and public GraphQL API), GH Archive (public GitHub event archive), and Google Fonts (web typography). Standard request metadata such as IP addresses may be processed by these providers to deliver the service.
             </p>
           </section>
 
