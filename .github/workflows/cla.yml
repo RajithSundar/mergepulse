@@ -29,6 +29,7 @@ jobs:
           script: |
             const SIGN_PHRASE = "I have read the CLA Document and I hereby sign the CLA";
             const SIGNATURES_PATH = ".github/cla-signatures.json";
+            const SIGNATURES_BRANCH = "cla-signatures";
             const CLA_VERSION = "1.0";
             const STATUS_CONTEXT = "MergePulse CLA";
             const COMMENT_MARKER = "<!-- mergepulse-cla-check -->";
@@ -54,6 +55,29 @@ jobs:
             const authorLogin = pr.user.login;
             const authorKey = authorLogin.toLowerCase();
             const headSha = pr.head.sha;
+
+            async function ensureSignaturesBranch() {
+              try {
+                await github.rest.git.getRef({
+                  owner,
+                  repo,
+                  ref: `heads/${SIGNATURES_BRANCH}`
+                });
+              } catch (err) {
+                if (err.status !== 404) throw err;
+                const { data: mainRef } = await github.rest.git.getRef({
+                  owner,
+                  repo,
+                  ref: "heads/main"
+                });
+                await github.rest.git.createRef({
+                  owner,
+                  repo,
+                  ref: `refs/heads/${SIGNATURES_BRANCH}`,
+                  sha: mainRef.object.sha
+                });
+              }
+            }
 
             async function setStatus(state, description) {
               await github.rest.repos.createCommitStatus({
@@ -102,7 +126,9 @@ jobs:
               return;
             }
 
-            // Read .github/cla-signatures.json from main
+            // Read .github/cla-signatures.json from dedicated cla-signatures branch
+            // (avoids main branch ruleset blocks and unnecessary Vercel deploys)
+            await ensureSignaturesBranch();
             let fileSha = null;
             let ledger = { claVersion: CLA_VERSION, signedContributors: [] };
             try {
@@ -110,7 +136,7 @@ jobs:
                 owner,
                 repo,
                 path: SIGNATURES_PATH,
-                ref: "main"
+                ref: SIGNATURES_BRANCH
               });
               fileSha = file.sha;
               const decoded = Buffer.from(file.content, "base64").toString("utf8");
@@ -161,7 +187,7 @@ jobs:
                   message: `chore(cla): record CLA signature for @${authorLogin} (#${prNumber})`,
                   content: updatedContent,
                   sha: fileSha || undefined,
-                  branch: "main"
+                  branch: SIGNATURES_BRANCH
                 });
 
                 await upsertBotComment(
