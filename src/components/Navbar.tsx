@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Compass, Search, GraduationCap, Github } from "lucide-react";
+import { Compass, Search, GraduationCap, Flame, Github } from "lucide-react";
 import type { PublicUser } from "@/lib/auth";
 import { InspectModal } from "./InspectModal";
 import { AuthModal } from "./AuthModal";
@@ -104,6 +104,17 @@ export function Navbar() {
                 Universities
               </Link>
               <Link
+                href="/activity"
+                className="text-sm font-medium transition-colors duration-150"
+                style={{
+                  color: pathname.startsWith("/activity")
+                    ? "var(--ink-primary)"
+                    : "var(--ink-secondary)",
+                }}
+              >
+                Activity
+              </Link>
+              <Link
                 href="/methodology"
                 className="text-sm font-medium transition-colors duration-150"
                 style={{ color: "var(--ink-secondary)" }}
@@ -174,10 +185,10 @@ export function Navbar() {
           borderColor: "var(--border-hairline)",
         }}
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           <Link
             href="/#directory"
-            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium"
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
             style={{
               color: pathname === "/" ? "var(--ink-primary)" : "var(--ink-muted)",
             }}
@@ -186,19 +197,9 @@ export function Navbar() {
             <span>Explore</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setInspectOpen(true)}
-            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium cursor-pointer"
-            style={{ color: "var(--ink-secondary)" }}
-          >
-            <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Inspect</span>
-          </button>
-
           <Link
             href="/universities"
-            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium"
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
             style={{
               color: pathname.startsWith("/universities")
                 ? "var(--ink-primary)"
@@ -209,16 +210,39 @@ export function Navbar() {
             <span>Campuses</span>
           </Link>
 
+          <Link
+            href="/activity"
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
+            style={{
+              color: pathname.startsWith("/activity")
+                ? "var(--ink-primary)"
+                : "var(--ink-muted)",
+            }}
+          >
+            <Flame className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Activity</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setInspectOpen(true)}
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium cursor-pointer"
+            style={{ color: "var(--ink-secondary)" }}
+          >
+            <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>Inspect</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setAuthOpen(true)}
-            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs font-medium cursor-pointer"
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium cursor-pointer"
             style={{
               color: user ? "var(--accent-violet-ink)" : "var(--ink-secondary)",
             }}
           >
             <Github className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span className="max-w-[68px] truncate">
+            <span className="max-w-[58px] truncate">
               {user ? user.login : "GitHub"}
             </span>
           </button>

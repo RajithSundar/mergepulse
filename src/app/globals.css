@@ -28,6 +28,12 @@
   --semantic-bad: #b91c1c;
   --semantic-bad-bg: #fee2e2;
 
+  --heat-0: #e9e9e2;
+  --heat-1: #bbf7d0;
+  --heat-2: #4ade80;
+  --heat-3: #16a34a;
+  --heat-4: #15803d;
+
   --radius-control: 10px;
   --radius-card: 16px;
   --radius-panel: 20px;

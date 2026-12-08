@@ -203,6 +203,60 @@ export const universityRequests = sqliteTable(
   (table) => [index("idx_uni_req_status").on(table.status)]
 );
 
+export const userProfiles = sqliteTable(
+  "user_profiles",
+  {
+    login: text("login").primaryKey(),
+    name: text("name"),
+    avatarUrl: text("avatar_url").notNull().default(""),
+    universitySlug: text("university_slug"),
+    mergedPrs90d: integer("merged_prs_90d").notNull().default(0),
+    openPrs90d: integer("open_prs_90d").notNull().default(0),
+    mergepulsePrs90d: integer("mergepulse_prs_90d").notNull().default(0),
+    currentStreakDays: integer("current_streak_days").notNull().default(0),
+    longestStreakDays: integer("longest_streak_days").notNull().default(0),
+    activityScore: integer("activity_score").notNull().default(0),
+    lastSyncedAt: integer("last_synced_at").notNull(),
+  },
+  (table) => [index("idx_user_activity_score").on(table.activityScore)]
+);
+
+export const userTrackedRepos = sqliteTable(
+  "user_tracked_repos",
+  {
+    login: text("login").notNull(),
+    repoId: text("repo_id").notNull(),
+    fullName: text("full_name").notNull(),
+    startedAt: integer("started_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.login, table.repoId] }),
+    index("idx_tracked_login").on(table.login),
+  ]
+);
+
+export const userContributions = sqliteTable(
+  "user_contributions",
+  {
+    id: text("id").primaryKey(), // login:owner/repo#number
+    login: text("login").notNull(),
+    repoFullName: text("repo_full_name").notNull(),
+    prNumber: integer("pr_number").notNull(),
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    state: text("state").notNull(), // "MERGED" | "OPEN" | "CLOSED"
+    viaMergePulse: integer("via_mergepulse", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    activityDate: text("activity_date").notNull(), // YYYY-MM-DD
+    occurredAt: integer("occurred_at").notNull(),
+  },
+  (table) => [
+    index("idx_contrib_login").on(table.login),
+    index("idx_contrib_date").on(table.activityDate),
+  ]
+);
+
 export type RepositoryRow = typeof repositories.$inferSelect;
 export type RepoDailyRow = typeof repoDailyActivity.$inferSelect;
 export type RepoPrSampleRow = typeof repoPrSamples.$inferSelect;

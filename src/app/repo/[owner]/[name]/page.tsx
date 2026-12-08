@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, GitPullRequest } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { TrackedRepoActions } from "@/components/TrackedRepoActions";
 import { getRepositoryDetail } from "@/lib/queries";
 import { formatCompactNumber, formatMergeDuration } from "@/lib/metrics";
 
@@ -112,26 +113,11 @@ export default async function RepoDetailPage({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={`${repo.htmlUrl}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-press btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium"
-            >
-              Good first issues ({repo.goodFirstIssueCount})
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </a>
-            <a
-              href={repo.htmlUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-press btn-secondary inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium"
-            >
-              GitHub
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </a>
-          </div>
+          <TrackedRepoActions
+            fullName={repo.fullName}
+            htmlUrl={repo.htmlUrl}
+            goodFirstIssueCount={repo.goodFirstIssueCount}
+          />
         </div>
 
         {/* Hierarchical metric layout: lead Velocity Score + compact secondary stats */}

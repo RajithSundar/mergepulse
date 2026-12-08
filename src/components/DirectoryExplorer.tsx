@@ -20,6 +20,7 @@ import {
 } from "@/lib/metrics";
 import { Sparkline } from "./Sparkline";
 import { SubmitRepoModal } from "./SubmitRepoModal";
+import { trackRepoClick } from "@/lib/track-client";
 
 interface DirectoryExplorerProps {
   initialItems: RepoListItem[];
@@ -686,6 +687,7 @@ export function DirectoryExplorer({
                             href={`${repo.htmlUrl}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22`}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => trackRepoClick(repo.fullName)}
                             className="font-mono-num inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
                             style={{
                               backgroundColor: "var(--accent-lime-soft)",
@@ -720,6 +722,7 @@ export function DirectoryExplorer({
                         href={repo.htmlUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackRepoClick(repo.fullName)}
                         aria-label={`Open ${repo.fullName} on GitHub`}
                         className="shrink-0 p-1"
                         style={{ color: "var(--ink-muted)" }}
@@ -839,6 +842,7 @@ export function DirectoryExplorer({
                         href={`${repo.htmlUrl}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackRepoClick(repo.fullName)}
                         className="font-mono-num inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
                         style={{
                           backgroundColor: "var(--accent-lime-soft)",

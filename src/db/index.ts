@@ -186,6 +186,42 @@ async function runSchemaMigration(c: Client) {
       created_at INTEGER NOT NULL
     )`,
     `CREATE INDEX IF NOT EXISTS idx_uni_req_status ON university_requests(status)`,
+    `CREATE TABLE IF NOT EXISTS user_profiles (
+      login TEXT PRIMARY KEY,
+      name TEXT,
+      avatar_url TEXT NOT NULL DEFAULT '',
+      university_slug TEXT,
+      merged_prs_90d INTEGER NOT NULL DEFAULT 0,
+      open_prs_90d INTEGER NOT NULL DEFAULT 0,
+      mergepulse_prs_90d INTEGER NOT NULL DEFAULT 0,
+      current_streak_days INTEGER NOT NULL DEFAULT 0,
+      longest_streak_days INTEGER NOT NULL DEFAULT 0,
+      activity_score INTEGER NOT NULL DEFAULT 0,
+      last_synced_at INTEGER NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_user_activity_score ON user_profiles(activity_score)`,
+    `CREATE TABLE IF NOT EXISTS user_tracked_repos (
+      login TEXT NOT NULL,
+      repo_id TEXT NOT NULL,
+      full_name TEXT NOT NULL,
+      started_at INTEGER NOT NULL,
+      PRIMARY KEY (login, repo_id)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_tracked_login ON user_tracked_repos(login)`,
+    `CREATE TABLE IF NOT EXISTS user_contributions (
+      id TEXT PRIMARY KEY,
+      login TEXT NOT NULL,
+      repo_full_name TEXT NOT NULL,
+      pr_number INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      url TEXT NOT NULL,
+      state TEXT NOT NULL,
+      via_mergepulse INTEGER NOT NULL DEFAULT 0,
+      activity_date TEXT NOT NULL,
+      occurred_at INTEGER NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_contrib_login ON user_contributions(login)`,
+    `CREATE INDEX IF NOT EXISTS idx_contrib_date ON user_contributions(activity_date)`,
   ];
 
   await c.batch(statements, "write");
