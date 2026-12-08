@@ -276,7 +276,7 @@ export default async function HallOfFamePage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Seat #01 — Genesis Pioneer (Acid Lime Monument Plaque) */}
             <article
-              className="flex flex-col justify-between p-6 sm:p-7 lg:col-span-6"
+              className="flex flex-col justify-between gap-6 p-6 sm:p-7 lg:col-span-6"
               style={{
                 backgroundColor: seatOne.founder
                   ? "var(--accent-lime)"
@@ -292,9 +292,9 @@ export default async function HallOfFamePage() {
             >
               <div>
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                       style={{
                         backgroundColor: "var(--ink-primary)",
                         color: "var(--accent-lime)",
@@ -303,7 +303,7 @@ export default async function HallOfFamePage() {
                     >
                       <Crown className="h-4 w-4" strokeWidth={2} />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <p
                         className="font-display text-sm font-semibold"
                         style={{ color: "var(--ink-primary)" }}
@@ -322,93 +322,93 @@ export default async function HallOfFamePage() {
                   </div>
 
                   <span
-                    className="font-display font-mono-num text-5xl font-semibold leading-none tracking-tight sm:text-6xl"
+                    className="font-display font-mono-num shrink-0 whitespace-nowrap text-5xl font-semibold leading-none tracking-tight sm:text-6xl"
                     style={{ color: "var(--ink-primary)" }}
                   >
                     #01
                   </span>
                 </div>
 
-                {seatOne.founder ? (
-                  <div className="mt-6">
-                    <div className="flex items-center gap-4">
-                      {seatOne.founder.avatarUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={seatOne.founder.avatarUrl}
-                          alt={`@${seatOne.founder.login}`}
-                          className="h-16 w-16 shrink-0 rounded-full"
-                          style={{
-                            border: "2px solid var(--ink-primary)",
-                            backgroundColor: "var(--bg-surface)",
-                          }}
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <a
-                          href={`https://github.com/${seatOne.founder.login}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-display inline-flex items-center gap-1.5 text-2xl font-semibold tracking-tight hover:underline sm:text-3xl"
-                          style={{ color: "var(--ink-primary)" }}
-                        >
-                          <span className="truncate">
-                            @{seatOne.founder.login}
-                          </span>
-                          <ArrowUpRight
-                            className="h-5 w-5 shrink-0"
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                        </a>
-                        {seatOne.founder.name &&
-                          seatOne.founder.name.toLowerCase() !==
-                            seatOne.founder.login.toLowerCase() && (
-                            <p
-                              className="text-sm font-medium"
-                              style={{ color: "var(--ink-secondary)" }}
-                            >
-                              {seatOne.founder.name}
-                            </p>
-                          )}
-                      </div>
-                    </div>
-
-                    <div className="mt-6">
-                      <p
-                        className="mb-2 text-xs font-semibold"
+                {seatOne.founder && (
+                  <div className="mt-6 flex items-center gap-4">
+                    {seatOne.founder.avatarUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={seatOne.founder.avatarUrl}
+                        alt={`@${seatOne.founder.login}`}
+                        className="h-16 w-16 shrink-0 rounded-full"
+                        style={{
+                          border: "2px solid var(--ink-primary)",
+                          backgroundColor: "var(--bg-surface)",
+                        }}
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <a
+                        href={`https://github.com/${seatOne.founder.login}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-display inline-flex items-center gap-1.5 text-2xl font-semibold tracking-tight hover:underline sm:text-3xl"
                         style={{ color: "var(--ink-primary)" }}
                       >
-                        Verified founding pull request
-                      </p>
-                      <PrProofPlaque founder={seatOne.founder} />
+                        <span className="truncate">
+                          @{seatOne.founder.login}
+                        </span>
+                        <ArrowUpRight
+                          className="h-5 w-5 shrink-0"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                      </a>
+                      {seatOne.founder.name &&
+                        seatOne.founder.name.toLowerCase() !==
+                          seatOne.founder.login.toLowerCase() && (
+                          <p
+                            className="text-sm font-medium"
+                            style={{ color: "var(--ink-secondary)" }}
+                          >
+                            {seatOne.founder.name}
+                          </p>
+                        )}
                     </div>
-                  </div>
-                ) : (
-                  <div className="mt-8">
-                    <p
-                      className="font-display text-2xl font-semibold"
-                      style={{ color: "var(--ink-primary)" }}
-                    >
-                      Unclaimed Genesis Seat
-                    </p>
-                    <p
-                      className="mt-2 text-sm leading-relaxed"
-                      style={{ color: "var(--ink-secondary)" }}
-                    >
-                      Be the very first developer to click a repository on
-                      MergeTank and ship a public pull request.
-                    </p>
-                    <Link
-                      href="/#directory"
-                      className="btn-press btn-primary mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium"
-                    >
-                      Claim Seat #01
-                      <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </Link>
                   </div>
                 )}
               </div>
+
+              {seatOne.founder ? (
+                <div>
+                  <p
+                    className="mb-2 text-xs font-semibold"
+                    style={{ color: "var(--ink-primary)" }}
+                  >
+                    Verified founding pull request
+                  </p>
+                  <PrProofPlaque founder={seatOne.founder} />
+                </div>
+              ) : (
+                <div>
+                  <p
+                    className="font-display text-2xl font-semibold"
+                    style={{ color: "var(--ink-primary)" }}
+                  >
+                    Unclaimed Genesis Seat
+                  </p>
+                  <p
+                    className="mt-2 text-sm leading-relaxed"
+                    style={{ color: "var(--ink-secondary)" }}
+                  >
+                    Be the very first developer to click a repository on
+                    MergeTank and ship a public pull request.
+                  </p>
+                  <Link
+                    href="/#directory"
+                    className="btn-press btn-primary mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium"
+                  >
+                    Claim Seat #01
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
             </article>
 
             {/* Seats #02 & #03 — Podium Pioneers (Electric Violet when claimed) */}
@@ -468,7 +468,7 @@ export default async function HallOfFamePage() {
                         </div>
 
                         <span
-                          className="font-display font-mono-num text-4xl font-semibold leading-none"
+                          className="font-display font-mono-num shrink-0 whitespace-nowrap text-4xl font-semibold leading-none"
                           style={{ color: "var(--ink-primary)" }}
                         >
                           #{label}
@@ -520,7 +520,7 @@ export default async function HallOfFamePage() {
                       </div>
 
                       <span
-                        className="font-display font-mono-num text-4xl font-semibold leading-none"
+                        className="font-display font-mono-num shrink-0 whitespace-nowrap text-4xl font-semibold leading-none"
                         style={{ color: "var(--border-strong)" }}
                       >
                         #{label}
@@ -560,11 +560,14 @@ export default async function HallOfFamePage() {
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rosterFourToTen.map((seat) => {
               const label = formatSeatNumber(seat.seatNumber);
+              const isFinalSeat = seat.seatNumber === HALL_OF_FAME_CAP;
               if (seat.founder) {
                 return (
                   <article
                     key={seat.seatNumber}
-                    className="flex flex-col justify-between p-5"
+                    className={`flex flex-col justify-between p-5 ${
+                      isFinalSeat ? "sm:col-span-2 lg:col-span-3" : ""
+                    }`}
                     style={{
                       backgroundColor: "var(--bg-surface)",
                       border: "1.5px solid var(--ink-primary)",
@@ -611,7 +614,7 @@ export default async function HallOfFamePage() {
                         </div>
 
                         <span
-                          className="font-mono-num shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold"
+                          className="font-mono-num shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold"
                           style={{
                             backgroundColor: "var(--ink-primary)",
                             color: "var(--accent-lime)",
@@ -625,6 +628,51 @@ export default async function HallOfFamePage() {
                         <PrProofPlaque founder={seat.founder} />
                       </div>
                     </div>
+                  </article>
+                );
+              }
+
+              if (isFinalSeat) {
+                return (
+                  <article
+                    key={seat.seatNumber}
+                    className="flex flex-wrap items-center justify-between gap-4 p-5 sm:col-span-2 lg:col-span-3"
+                    style={{
+                      backgroundColor: "var(--bg-surface)",
+                      border: "1.5px dashed var(--border-strong)",
+                      borderRadius: "var(--radius-card)",
+                    }}
+                  >
+                    <div className="flex items-center gap-4">
+                      <span
+                        className="font-display font-mono-num shrink-0 whitespace-nowrap text-3xl font-semibold leading-none"
+                        style={{ color: "var(--border-strong)" }}
+                      >
+                        #{label}
+                      </span>
+                      <div>
+                        <p
+                          className="font-display text-lg font-semibold"
+                          style={{ color: "var(--ink-primary)" }}
+                        >
+                          Final Founding Seat (#10)
+                        </p>
+                        <p
+                          className="text-sm"
+                          style={{ color: "var(--ink-secondary)" }}
+                        >
+                          The last permanent plaque in The Founding Ten ledger.
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      href="/#directory"
+                      className="btn-press btn-secondary inline-flex shrink-0 items-center gap-1.5 px-4 py-2 text-xs font-semibold"
+                    >
+                      Claim Seat #10
+                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
                   </article>
                 );
               }
@@ -656,7 +704,7 @@ export default async function HallOfFamePage() {
                       </p>
                     </div>
                     <span
-                      className="font-display font-mono-num text-3xl font-semibold leading-none"
+                      className="font-display font-mono-num shrink-0 whitespace-nowrap text-3xl font-semibold leading-none"
                       style={{ color: "var(--border-strong)" }}
                     >
                       #{label}
