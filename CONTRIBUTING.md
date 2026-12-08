@@ -2,6 +2,18 @@
 
 We welcome pull requests — especially from students adding their universities and campus coding clubs!
 
+## Contributor License Agreement (CLA)
+
+Before your first pull request can be merged, you must sign our [Contributor License Agreement (`CLA.md`)](./CLA.md).
+
+- You keep full copyright ownership of your contributions.
+- Signing grants MergePulse a license (including sublicensing/dual-licensing rights) so the project can remain sustainably maintained.
+- **How to sign:** When you open your first PR, our automated CLA check will post a comment. Reply with:
+  ```text
+  I have read the CLA Document and I hereby sign the CLA
+  ```
+  Your signature is recorded once in [`.github/cla-signatures.json`](./.github/cla-signatures.json), and all future PRs pass automatically.
+
 ## Adding Your University
 
 1. Fork this repository and edit [`data-catalog/universities.json`](./data-catalog/universities.json).

@@ -40,3 +40,5 @@ Copyright (c) 2026 RajithSundar.
 MergePulse is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](./LICENSE). If you run a modified version as a public network service, you must make the modified source code available under AGPL-3.0.
 
 **Trademark Notice:** The AGPL-3.0 license does not grant permission to use the **MergePulse** name, branding, or logo for competing hosted services without prior written consent from RajithSundar.
+
+**Contributing & CLA:** Pull requests are welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Contributor License Agreement (CLA.md)](./CLA.md).
