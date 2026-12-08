@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { computeActivitySummary, type ActivityPrInput } from "../activity";
 
 describe("computeActivitySummary", () => {
-  it("computes streaks, 112-day heatmap, MergePulse attribution, and score", () => {
+  it("computes streaks, 112-day heatmap, MergeTank attribution, and score", () => {
     const now = new Date("2026-12-08T12:00:00Z");
     const prs: ActivityPrInput[] = [
       {

@@ -21,7 +21,7 @@ function ensureLocalDir(url: string) {
 }
 
 export function createDb(url?: string, authToken?: string) {
-  const dbUrl = url ?? process.env.DATABASE_URL ?? "file:./data/mergepulse.db";
+  const dbUrl = url ?? process.env.DATABASE_URL ?? "file:./data/mergetank.db";
   ensureLocalDir(dbUrl);
   const client = createClient({
     url: dbUrl,

@@ -2,12 +2,14 @@
 
 Find open-source GitHub repositories that actually merge human pull requests — ranked by recent human merges, external contributor acceptance rate, and median turnaround time, with automated bots filtered out.
 
-**Live app:** https://mergetank-xi.vercel.app
+**Live app:** https://mergetank.vercel.app
 
 ## Features
 - **Hybrid discovery pipeline:** Streams hourly GH Archive dumps + batched GitHub GraphQL queries for authoritative PR merge times, `authorAssociation`, languages, topics, and open newcomer issues.
 - **Contributor-first Velocity Score (0–100):** Weights external PR volume, Bayesian-smoothed external merge rate, P50 turnaround speed, community breadth, and onboarding readiness while penalizing bot-heavy repos.
 - **Contribute by University:** 38+ top NIRF India engineering institutes and global CS/engineering universities with campus hubs, 1-click campus org syncing, and PR-based university additions (`data-catalog/universities.json`).
+- **Activity Tab & Global Leaderboard (`/activity`):** 16-week GitHub/LeetCode-style green contribution bar, streak tracking, automatic outbound click attribution (`Via MergeTank`), and a global activeness leaderboard.
+- **The Founding Ten Hall of Fame (`/hall-of-fame`):** Permanent collector plaques for the first 10 developers to click a repository on MergeTank and ship a verified public pull request.
 - **2-Topic Repo Opt-In + Hybrid Moderation:** Add GitHub topics `mergetank` and `mergetank-<university-slug>` to any public repo to be discovered automatically.
 - **Read-only GitHub OAuth (`read:user`):** Encrypted `AES-256-GCM` `httpOnly` session cookie with automatic GitHub grant revocation on sign-out.
 
