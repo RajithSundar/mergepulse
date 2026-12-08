@@ -115,6 +115,17 @@ export function Navbar() {
                 Activity
               </Link>
               <Link
+                href="/hall-of-fame"
+                className="text-sm font-medium transition-colors duration-150"
+                style={{
+                  color: pathname.startsWith("/hall-of-fame")
+                    ? "var(--ink-primary)"
+                    : "var(--ink-secondary)",
+                }}
+              >
+                Hall of Fame
+              </Link>
+              <Link
                 href="/methodology"
                 className="text-sm font-medium transition-colors duration-150"
                 style={{ color: "var(--ink-secondary)" }}

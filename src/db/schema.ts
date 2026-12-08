@@ -257,6 +257,19 @@ export const userContributions = sqliteTable(
   ]
 );
 
+export const hallOfFame = sqliteTable("hall_of_fame", {
+  seatNumber: integer("seat_number").primaryKey(), // 1..10
+  login: text("login").notNull().unique(),
+  name: text("name"),
+  avatarUrl: text("avatar_url").notNull().default(""),
+  repoFullName: text("repo_full_name").notNull(),
+  prNumber: integer("pr_number").notNull(),
+  prTitle: text("pr_title").notNull(),
+  prUrl: text("pr_url").notNull(),
+  prState: text("pr_state").notNull(), // "MERGED" | "OPEN"
+  claimedAt: integer("claimed_at").notNull(),
+});
+
 export type RepositoryRow = typeof repositories.$inferSelect;
 export type RepoDailyRow = typeof repoDailyActivity.$inferSelect;
 export type RepoPrSampleRow = typeof repoPrSamples.$inferSelect;

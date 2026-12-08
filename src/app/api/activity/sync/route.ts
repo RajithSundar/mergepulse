@@ -9,6 +9,7 @@ import {
   userTrackedRepos,
 } from "@/db/schema";
 import { computeActivitySummary, type ActivityPrInput } from "@/lib/activity";
+import { syncHallOfFame } from "@/lib/hall-of-fame";
 
 interface SearchPrNode {
   number?: number;
@@ -63,7 +64,7 @@ export async function POST() {
       headers: {
         Authorization: `Bearer ${session.token}`,
         "Content-Type": "application/json",
-        "User-Agent": "MergePulse/0.1",
+        "User-Agent": "MergeTank/0.1",
       },
       body: JSON.stringify({ query: gql }),
     });
@@ -179,6 +180,11 @@ export async function POST() {
         })
       );
     }
+
+    // Check & permanently induct into the Founding 10 Hall of Fame if eligible
+    await syncHallOfFame().catch((hofErr) => {
+      console.error("[POST /api/activity/sync] hall of fame sync failed", hofErr);
+    });
 
     return NextResponse.json({
       ok: true,

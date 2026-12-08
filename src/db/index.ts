@@ -222,6 +222,18 @@ async function runSchemaMigration(c: Client) {
     )`,
     `CREATE INDEX IF NOT EXISTS idx_contrib_login ON user_contributions(login)`,
     `CREATE INDEX IF NOT EXISTS idx_contrib_date ON user_contributions(activity_date)`,
+    `CREATE TABLE IF NOT EXISTS hall_of_fame (
+      seat_number INTEGER PRIMARY KEY,
+      login TEXT NOT NULL UNIQUE,
+      name TEXT,
+      avatar_url TEXT NOT NULL DEFAULT '',
+      repo_full_name TEXT NOT NULL,
+      pr_number INTEGER NOT NULL,
+      pr_title TEXT NOT NULL,
+      pr_url TEXT NOT NULL,
+      pr_state TEXT NOT NULL,
+      claimed_at INTEGER NOT NULL
+    )`,
   ];
 
   await c.batch(statements, "write");

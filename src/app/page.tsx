@@ -391,6 +391,9 @@ export default async function HomePage() {
             <Link href="/activity" className="hover:underline">
               Activity
             </Link>
+            <Link href="/hall-of-fame" className="hover:underline">
+              Hall of Fame
+            </Link>
             <Link href="/methodology" className="hover:underline">
               Methodology
             </Link>

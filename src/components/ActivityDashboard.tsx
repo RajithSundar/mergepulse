@@ -146,6 +146,13 @@ export function ActivityDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/hall-of-fame"
+            className="btn-press btn-secondary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium"
+          >
+            <Trophy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            Hall of Fame
+          </Link>
           {authenticated ? (
             <button
               type="button"
