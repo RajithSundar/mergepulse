@@ -206,10 +206,10 @@ export function ActivityDashboard({
       {/* Personal Activity Section */}
       {authenticated && me ? (
         <section aria-label="Your contribution activity" className="space-y-6">
-          {/* Hierarchical KPI row: Lead Acid-Lime Activity Score + 4 compact stats */}
+          {/* Balanced 3-panel top row: Activity Score + 16-week green contribution bar + 2x2 stats */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div
-              className="flex flex-col justify-between p-6 lg:col-span-4"
+              className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-4"
               style={{
                 backgroundColor: "var(--accent-lime)",
                 border: "1.5px solid var(--ink-primary)",
@@ -270,12 +270,19 @@ export function ActivityDashboard({
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:col-span-8">
-              <div className="surface-card p-5">
+            <div className="lg:col-span-4">
+              <ActivityHeatmap
+                days={me.summary.heatmap}
+                totalContributions={totalHeatmapPrs}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 lg:col-span-4">
+              <div className="surface-card flex flex-col justify-between p-4">
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
                   Current streak
                 </p>
-                <p className="font-display font-mono-num mt-2 flex items-center gap-1.5 text-2xl font-semibold">
+                <p className="font-display font-mono-num mt-1.5 flex items-center gap-1.5 text-2xl font-semibold">
                   <Flame
                     className="h-5 w-5"
                     style={{
@@ -297,11 +304,11 @@ export function ActivityDashboard({
                 </p>
               </div>
 
-              <div className="surface-card p-5">
+              <div className="surface-card flex flex-col justify-between p-4">
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
                   Longest streak
                 </p>
-                <p className="font-display font-mono-num mt-2 text-2xl font-semibold">
+                <p className="font-display font-mono-num mt-1.5 text-2xl font-semibold">
                   {me.summary.longestStreakDays}d
                 </p>
                 <p
@@ -312,11 +319,11 @@ export function ActivityDashboard({
                 </p>
               </div>
 
-              <div className="surface-card p-5">
+              <div className="surface-card flex flex-col justify-between p-4">
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
                   Merged PRs (90d)
                 </p>
-                <p className="font-display font-mono-num mt-2 text-2xl font-semibold">
+                <p className="font-display font-mono-num mt-1.5 text-2xl font-semibold">
                   {me.summary.mergedPrs90d}
                 </p>
                 <p
@@ -327,12 +334,12 @@ export function ActivityDashboard({
                 </p>
               </div>
 
-              <div className="surface-card p-5">
+              <div className="surface-card flex flex-col justify-between p-4">
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
                   Via MergePulse
                 </p>
                 <p
-                  className="font-display font-mono-num mt-2 text-2xl font-semibold"
+                  className="font-display font-mono-num mt-1.5 text-2xl font-semibold"
                   style={{ color: "var(--accent-violet-ink)" }}
                 >
                   {me.summary.mergepulsePrs90d}
@@ -346,12 +353,6 @@ export function ActivityDashboard({
               </div>
             </div>
           </div>
-
-          {/* 16-week green contribution bar */}
-          <ActivityHeatmap
-            days={me.summary.heatmap}
-            totalContributions={totalHeatmapPrs}
-          />
 
           {/* Recent verified PRs + Tracked repos */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

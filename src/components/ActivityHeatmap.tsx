@@ -51,42 +51,49 @@ export function ActivityHeatmap({
     weeks.push(days.slice(i, i + 7));
   }
 
-  // Determine month label for each week column when the month changes
+  // Show month label only when the month changes AND at least 2 columns away from the previous label
   let lastMonth = "";
-  const weekLabels = weeks.map((week) => {
+  let lastLabeledWeek = -3;
+  const weekLabels = weeks.map((week, idx) => {
     const firstDate = week[0]?.date ?? "";
     const monthPart = firstDate.slice(5, 7);
     if (monthPart && monthPart !== lastMonth) {
       lastMonth = monthPart;
-      const idx = Number(monthPart) - 1;
-      return MONTH_NAMES[idx] ?? "";
+      if (idx - lastLabeledWeek >= 2) {
+        lastLabeledWeek = idx;
+        const mIdx = Number(monthPart) - 1;
+        return MONTH_NAMES[mIdx] ?? "";
+      }
     }
     return "";
   });
 
   return (
-    <div className="surface-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
+    <div className="surface-card flex h-full flex-col justify-between p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
           <h2
-            className="font-display text-lg font-semibold"
+            className="font-display text-sm font-semibold"
             style={{ color: "var(--ink-primary)" }}
           >
             Contribution bar (16 weeks)
           </h2>
-          <p className="mt-0.5 text-xs" style={{ color: "var(--ink-muted)" }}>
+          <p
+            className="mt-0.5 truncate font-mono-num text-xs"
+            style={{ color: "var(--ink-muted)" }}
+          >
             {selectedDay
               ? `${formatShortDate(selectedDay.date)}: ${selectedDay.count} ${
                   selectedDay.count === 1 ? "PR" : "PRs"
                 }`
-              : `${totalContributions} verified public ${
+              : `${totalContributions} verified ${
                   totalContributions === 1 ? "PR" : "PRs"
-                } in the last 16 weeks`}
+                } in 16 weeks`}
           </p>
         </div>
 
         <div
-          className="flex items-center gap-1.5 text-xs"
+          className="flex shrink-0 items-center gap-1 text-[11px]"
           style={{ color: "var(--ink-muted)" }}
           aria-label="Contribution intensity legend"
         >
@@ -94,13 +101,13 @@ export function ActivityHeatmap({
           {([0, 1, 2, 3, 4] as const).map((lvl) => (
             <span
               key={lvl}
-              className="inline-block h-3 w-3 rounded-[3px]"
+              className="inline-block h-2.5 w-2.5 rounded-[2px]"
               style={{
                 backgroundColor: LEVEL_BG[lvl],
                 border:
                   lvl === 0
                     ? "1px solid var(--border-hairline)"
-                    : "1px solid rgba(11, 11, 13, 0.12)",
+                    : "1px solid rgba(11, 11, 13, 0.14)",
               }}
               aria-hidden="true"
             />
@@ -109,15 +116,15 @@ export function ActivityHeatmap({
         </div>
       </div>
 
-      {/* Scrollable on very narrow screens so cells stay crisp and tappable */}
-      <div className="mt-5 overflow-x-auto pb-1">
-        <div className="inline-block min-w-full">
-          {/* Month headers */}
-          <div className="mb-1.5 grid grid-cols-16 gap-1.5 pl-0">
+      {/* Crisp GitHub/LeetCode-sized fixed 14px cells (never stretched across viewport) */}
+      <div className="mt-4 overflow-x-auto pb-0.5">
+        <div className="inline-flex flex-col">
+          {/* Month headers aligned to 16 fixed-width columns */}
+          <div className="mb-1.5 flex gap-1">
             {weekLabels.map((label, idx) => (
               <span
                 key={idx}
-                className="font-mono-num text-[11px]"
+                className="w-4 shrink-0 font-mono-num text-[10px] leading-none"
                 style={{ color: "var(--ink-muted)" }}
               >
                 {label}
@@ -125,14 +132,14 @@ export function ActivityHeatmap({
             ))}
           </div>
 
-          {/* 16 columns x 7 rows green activity bar */}
+          {/* 16 columns x 7 rows */}
           <div
-            className="grid grid-cols-16 gap-1.5"
+            className="flex gap-1"
             role="grid"
             aria-label="16-week contribution activity heatmap"
           >
             {weeks.map((week, wIdx) => (
-              <div key={wIdx} className="flex flex-col gap-1.5" role="row">
+              <div key={wIdx} className="flex flex-col gap-1" role="row">
                 {week.map((day) => {
                   const isSelected = selectedDay?.date === day.date;
                   return (
@@ -147,14 +154,14 @@ export function ActivityHeatmap({
                       aria-label={`${formatShortDate(day.date)}: ${day.count} ${
                         day.count === 1 ? "PR" : "PRs"
                       }`}
-                      className="aspect-square w-full min-w-[14px] rounded-[4px] cursor-pointer"
+                      className="h-4 w-4 shrink-0 rounded-[3px] cursor-pointer"
                       style={{
                         backgroundColor: LEVEL_BG[day.level],
                         border: isSelected
                           ? "1.5px solid var(--ink-primary)"
                           : day.level === 0
                             ? "1px solid var(--border-hairline)"
-                            : "1px solid rgba(11, 11, 13, 0.14)",
+                            : "1px solid rgba(11, 11, 13, 0.16)",
                       }}
                     />
                   );
