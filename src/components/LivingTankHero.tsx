@@ -64,7 +64,7 @@ export function LivingTankHero({
     >
       {/* Full-bleed hand-painted underwater backdrop */}
       <div
-        className="relative min-h-[680px] w-full lg:min-h-[760px]"
+        className="relative min-h-[600px] w-full lg:min-h-[660px]"
         style={{
           backgroundImage: "url('/tank/backdrop-full.jpg')",
           backgroundSize: "cover",
@@ -130,12 +130,12 @@ export function LivingTankHero({
             className="absolute bottom-0 left-0 right-0 w-full max-h-[220px] object-cover object-bottom opacity-95"
           />
 
-          {/* Coral octopus resting gently on the right reef */}
+          {/* Coral octopus resting gently on the right reef above the dock */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/tank/octopus.png"
             alt=""
-            className="tank-octopus absolute bottom-4 right-[6%] w-24 opacity-95 sm:w-36"
+            className="tank-octopus absolute bottom-[108px] right-[4%] w-24 opacity-95 sm:w-32"
           />
         </div>
 
@@ -153,10 +153,11 @@ export function LivingTankHero({
                 Where active repos rise to the surface
               </h1>
               <p
-                className="mt-2.5 text-sm leading-relaxed sm:text-base"
+                className="mt-2 text-sm font-medium leading-relaxed sm:text-base"
                 style={{
-                  color: "var(--ink-secondary)",
-                  textShadow: "0 1px 10px rgba(7, 26, 41, 0.85)",
+                  color: "var(--ink-primary)",
+                  opacity: 0.92,
+                  textShadow: "0 2px 14px rgba(7, 26, 41, 0.95)",
                 }}
               >
                 Live open-source repositories ranked by human PR velocity.
@@ -208,17 +209,7 @@ export function LivingTankHero({
         </div>
 
         {/* Depth-stratified floating repo bubbles (Desktop & Tablet interactive tank) */}
-        <div className="relative z-10 mx-auto mt-2 hidden h-[470px] max-w-[1320px] px-4 sm:block sm:px-6 lg:h-[520px] lg:px-8">
-          {/* Subtle depth zone labels on far left */}
-          <div
-            className="pointer-events-none absolute left-4 top-[18%] hidden flex-col gap-28 font-mono-num text-[11px] xl:flex"
-            style={{ color: "rgba(238, 248, 252, 0.65)" }}
-            aria-hidden="true"
-          >
-            <span>0m · Surface</span>
-            <span>20m · Mid-current</span>
-            <span>45m · Reef floor</span>
-          </div>
+        <div className="relative z-10 mx-auto mt-1 hidden h-[390px] max-w-[1320px] px-4 sm:block sm:px-6 lg:h-[430px] lg:px-8">
 
           {tankRepos.map((repo, idx) => {
             const slot = BUBBLE_SLOTS[idx];
