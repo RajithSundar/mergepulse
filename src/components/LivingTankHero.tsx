@@ -17,132 +17,40 @@ interface LivingTankHeroProps {
 interface BubbleSlot {
   xPct: number;
   yPct: number;
+  sizePx: number;
+  img: string;
   durationSec: number;
   delaySec: number;
   zone: "Sunlit Surface" | "Mid-Current" | "Reef Floor";
 }
 
+// Stratified by merge velocity: Merge-Green orbs at the sunlit surface, Hot-Pink orbs in mid & reef zones
 const BUBBLE_SLOTS: BubbleSlot[] = [
-  // Sunlit Surface (top 4 — Merge Green ASCII orbs)
-  { xPct: 16, yPct: 22, durationSec: 5.4, delaySec: 0, zone: "Sunlit Surface" },
-  { xPct: 39, yPct: 17, durationSec: 6.1, delaySec: 0.7, zone: "Sunlit Surface" },
-  { xPct: 62, yPct: 20, durationSec: 5.2, delaySec: 1.2, zone: "Sunlit Surface" },
-  { xPct: 84, yPct: 24, durationSec: 5.9, delaySec: 0.4, zone: "Sunlit Surface" },
+  // Sunlit Surface (top 4 — highest velocity / Merge Green)
+  { xPct: 16, yPct: 24, sizePx: 118, img: "/tank/bubble-sun-1.png", durationSec: 5.8, delaySec: 0, zone: "Sunlit Surface" },
+  { xPct: 38, yPct: 19, sizePx: 126, img: "/tank/bubble-sun-2.png", durationSec: 6.4, delaySec: 0.7, zone: "Sunlit Surface" },
+  { xPct: 62, yPct: 21, sizePx: 122, img: "/tank/bubble-sun-3.png", durationSec: 5.5, delaySec: 1.2, zone: "Sunlit Surface" },
+  { xPct: 83, yPct: 26, sizePx: 114, img: "/tank/bubble-sun-1.png", durationSec: 6.2, delaySec: 0.4, zone: "Sunlit Surface" },
 
-  // Mid-Current (next 4 — Hot Pink ASCII orbs)
-  { xPct: 12, yPct: 49, durationSec: 6.4, delaySec: 1.5, zone: "Mid-Current" },
-  { xPct: 33, yPct: 45, durationSec: 5.6, delaySec: 0.3, zone: "Mid-Current" },
-  { xPct: 56, yPct: 47, durationSec: 6.2, delaySec: 1.8, zone: "Mid-Current" },
-  { xPct: 79, yPct: 50, durationSec: 5.8, delaySec: 0.9, zone: "Mid-Current" },
+  // Mid-Current (next 4 — strong active repos)
+  { xPct: 11, yPct: 48, sizePx: 96, img: "/tank/bubble-sun-2.png", durationSec: 6.8, delaySec: 1.5, zone: "Mid-Current" },
+  { xPct: 31, yPct: 44, sizePx: 102, img: "/tank/bubble-deep-1.png", durationSec: 5.9, delaySec: 0.3, zone: "Mid-Current" },
+  { xPct: 55, yPct: 46, sizePx: 98, img: "/tank/bubble-sun-3.png", durationSec: 6.6, delaySec: 1.8, zone: "Mid-Current" },
+  { xPct: 77, yPct: 49, sizePx: 94, img: "/tank/bubble-deep-2.png", durationSec: 6.1, delaySec: 0.9, zone: "Mid-Current" },
 
-  // Reef Floor (next 4 — Ice-White ASCII orbs)
-  { xPct: 22, yPct: 74, durationSec: 6.8, delaySec: 0.6, zone: "Reef Floor" },
-  { xPct: 45, yPct: 72, durationSec: 6.3, delaySec: 1.4, zone: "Reef Floor" },
-  { xPct: 68, yPct: 75, durationSec: 6.6, delaySec: 0.2, zone: "Reef Floor" },
-  { xPct: 88, yPct: 73, durationSec: 6.1, delaySec: 1.1, zone: "Reef Floor" },
-];
-
-// Multi-frame ASCII marine sprites
-const ASCII_MANTA: string[][] = [
-  [
-    "      _..--.._      ",
-    "   .-'  /  \\  '-.   ",
-    " <'====( () )====>~~",
-    "   '-.__\\  /__.-'   ",
-    "         ''         ",
-  ],
-  [
-    "        .--.        ",
-    "   _.--' /\\ '--._   ",
-    " <'====( () )====>~-",
-    "    `-.  \\/  .-'    ",
-    "       `'--'`       ",
-  ],
-];
-
-const ASCII_TURTLE: string[][] = [
-  [
-    "    ___     ",
-    "  /#####\\   ",
-    "~|#######|>o",
-    "  \\_____/   ",
-    "  /     \\   ",
-  ],
-  [
-    "    ___     ",
-    "  /#####\\   ",
-    "-|#######|>o",
-    "  \\_____/   ",
-    "   \\   /    ",
-  ],
-];
-
-const ASCII_JELLY: string[][] = [
-  [
-    "  .---.  ",
-    " ( o o ) ",
-    "  )   (  ",
-    " / | | \\ ",
-    " ~ ~ ~ ~ ",
-  ],
-  [
-    "  .---.  ",
-    " ( o o ) ",
-    "  (   )  ",
-    " | / \\ | ",
-    "  ~ ~ ~  ",
-  ],
-];
-
-const ASCII_OCTOPUS: string[][] = [
-  [
-    "    .---.    ",
-    "   ( o o )   ",
-    "  /|  v  |\\  ",
-    " ~/ /| |\\ \\~ ",
-    " ~ / | | \\ ~ ",
-  ],
-  [
-    "    .---.    ",
-    "   ( o o )   ",
-    "  /|  v  |\\  ",
-    " ~\\ \\| |/ /~ ",
-    "  ~\\ | | /~  ",
-  ],
-];
-
-const ASCII_SCHOOL_RTL: string[][] = [
-  [
-    "  <'))><    <><   ",
-    "<><    <'))><  <><",
-    "    <><   <'))><  ",
-  ],
-  [
-    " <'))><   <><     ",
-    " <><  <'))><   <><",
-    "   <><    <'))><  ",
-  ],
-];
-
-const ASCII_SCHOOL_LTR: string[][] = [
-  [
-    "   ><>    ><(('>  ",
-    "><>  ><(('>    ><>",
-    "  ><(('>   ><>    ",
-  ],
-  [
-    "     ><>   ><(('> ",
-    "><>   ><(('>  ><> ",
-    "  ><(('>    ><>   ",
-  ],
+  // Reef Floor (next 4 — rising / steady repos near coral)
+  { xPct: 21, yPct: 68, sizePx: 82, img: "/tank/bubble-deep-3.png", durationSec: 7.2, delaySec: 0.6, zone: "Reef Floor" },
+  { xPct: 44, yPct: 66, sizePx: 86, img: "/tank/bubble-deep-1.png", durationSec: 6.7, delaySec: 1.4, zone: "Reef Floor" },
+  { xPct: 67, yPct: 69, sizePx: 84, img: "/tank/bubble-deep-2.png", durationSec: 7.0, delaySec: 0.2, zone: "Reef Floor" },
+  { xPct: 87, yPct: 67, sizePx: 80, img: "/tank/bubble-deep-3.png", durationSec: 6.5, delaySec: 1.1, zone: "Reef Floor" },
 ];
 
 /**
- * Living 60fps ASCII Aquarium Canvas:
- * Renders animated multi-frame ASCII sea creatures, swaying kelp forest,
- * caustic light beams, and 44 rising ASCII bubbles over the hand-painted backdrop.
+ * 60fps HTML5 Canvas aquarium renderer: animates the 5 sticker sea creatures,
+ * rising ambient micro-bubbles, and subtle sunlit caustic shafts.
+ * Respects prefers-reduced-motion by drawing a single calm frame.
  */
-function AsciiTankCanvas() {
+function AnimatedTankCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -155,30 +63,30 @@ function AsciiTankCanvas() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const bubbles = Array.from({ length: 44 }, (_, i) => ({
-      xFrac: ((i * 29 + 7) % 98) / 100 + 0.01,
-      yOffset: ((i * 47 + 13) % 100) / 100,
-      speed: 0.025 + (i % 5) * 0.009,
-      wobbleAmp: 5 + (i % 4) * 3,
-      wobbleFreq: 1.1 + (i % 3) * 0.6,
-      glyph: i % 5 === 0 ? "O" : i % 3 === 0 ? "o" : i % 2 === 0 ? "°" : "◌",
-      size: 11 + (i % 4) * 3,
-      color:
-        i % 4 === 0
-          ? "rgba(94, 240, 111, 0.72)"
-          : i % 3 === 0
-            ? "rgba(255, 115, 165, 0.7)"
-            : "rgba(247, 249, 252, 0.58)",
-    }));
+    const loadImg = (src: string) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    };
 
-    const kelpStalks = Array.from({ length: 18 }, (_, i) => ({
-      xFrac: 0.03 + i * 0.055 + ((i * 7) % 3) * 0.008,
-      heightRows: 4 + (i % 4),
-      phase: i * 0.75,
-      color:
-        i % 4 === 0
-          ? "rgba(255, 115, 165, 0.62)"
-          : "rgba(94, 240, 111, 0.56)",
+    const sprites = {
+      school: loadImg("/tank/school-fish.png"),
+      gold: loadImg("/tank/gold-fish.png"),
+      manta: loadImg("/tank/manta-ray.png"),
+      turtle: loadImg("/tank/sea-turtle.png"),
+      octopus: loadImg("/tank/octopus.png"),
+    };
+
+    // Deterministic ambient micro-bubbles rising from the reef
+    const ambientBubbles = Array.from({ length: 26 }, (_, i) => ({
+      xFrac: ((i * 37) % 97) / 100 + 0.015,
+      yOffset: ((i * 53) % 100) / 100,
+      radius: 2 + (i % 5) * 1.4,
+      speed: 0.022 + (i % 4) * 0.008,
+      wobbleAmp: 4 + (i % 4) * 2.5,
+      wobbleFreq: 1.2 + (i % 3) * 0.5,
+      isGreen: i % 5 === 0,
+      isPink: i % 7 === 0,
     }));
 
     let width = 0;
@@ -199,97 +107,100 @@ function AsciiTankCanvas() {
     resize();
     window.addEventListener("resize", resize);
 
-    const drawAscii = (
-      lines: string[],
+    const drawSprite = (
+      img: HTMLImageElement,
       x: number,
       y: number,
-      fontSize: number,
-      color: string
+      targetW: number,
+      flipX: boolean,
+      rotRad: number,
+      alpha = 0.94
     ) => {
+      if (!img.complete || img.naturalWidth === 0) return;
+      const targetH = (img.naturalHeight / img.naturalWidth) * targetW;
       ctx.save();
-      ctx.font = `600 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
-      ctx.fillStyle = color;
-      ctx.textBaseline = "top";
-      const lineH = fontSize * 1.15;
-      for (let i = 0; i < lines.length; i++) {
-        ctx.fillText(lines[i], x, y + i * lineH);
-      }
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      if (rotRad) ctx.rotate(rotRad);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(img, -targetW / 2, -targetH / 2, targetW, targetH);
       ctx.restore();
     };
 
     const renderFrame = (now: number) => {
-      const t = reducedMotion ? 10 : (now - startTime) / 1000;
-      const frame2 = Math.floor(t * 2.2) % 2;
-      const frameSlow = Math.floor(t * 1.4) % 2;
-
+      const t = reducedMotion ? 12 : (now - startTime) / 1000;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Rising ASCII bubbles (dense, lively)
-      for (const b of bubbles) {
+      // 1. Subtle swaying caustic light shafts from sunlit top-center
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const sway = Math.sin(t * 0.45 + i * 1.4) * 28;
+        const baseX = width * (0.28 + i * 0.15) + sway;
+        const grad = ctx.createLinearGradient(baseX, 0, baseX + 60, height * 0.8);
+        grad.addColorStop(0, "rgba(180, 218, 255, 0.12)");
+        grad.addColorStop(1, "rgba(180, 218, 255, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(baseX - 28, 0);
+        ctx.lineTo(baseX + 36, 0);
+        ctx.lineTo(baseX + 120, height * 0.82);
+        ctx.lineTo(baseX - 10, height * 0.82);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. Rising ambient micro-bubbles
+      for (const b of ambientBubbles) {
         const prog = (b.yOffset + t * b.speed) % 1;
         const y = height * (1 - prog);
         const x =
-          width * b.xFrac +
-          Math.sin(t * b.wobbleFreq + b.yOffset * 10) * b.wobbleAmp;
+          width * b.xFrac + Math.sin(t * b.wobbleFreq + b.yOffset * 10) * b.wobbleAmp;
         ctx.save();
-        ctx.font = `600 ${b.size}px "JetBrains Mono", ui-monospace, monospace`;
-        ctx.fillStyle = b.color;
-        ctx.fillText(b.glyph, x, y);
+        ctx.beginPath();
+        ctx.arc(x, y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = b.isGreen
+          ? "rgba(48, 200, 68, 0.34)"
+          : b.isPink
+            ? "rgba(255, 79, 139, 0.3)"
+            : "rgba(247, 249, 252, 0.24)";
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(247, 249, 252, 0.45)";
+        ctx.stroke();
         ctx.restore();
       }
 
-      // 2. Swaying ASCII kelp & coral along the ocean floor
-      for (const stalk of kelpStalks) {
-        const baseX = width * stalk.xFrac;
-        const baseY = height - 105;
-        ctx.save();
-        ctx.font = `700 13px "JetBrains Mono", ui-monospace, monospace`;
-        ctx.fillStyle = stalk.color;
-        for (let r = 0; r < stalk.heightRows; r++) {
-          const sway = Math.sin(t * 1.8 + stalk.phase + r * 0.65) > 0;
-          const ch = r === stalk.heightRows - 1 ? "*" : sway ? "(" : ")";
-          ctx.fillText(ch, baseX + (sway ? 2 : -2), baseY - r * 14);
-        }
-        ctx.restore();
-      }
+      const scale = Math.min(1, Math.max(0.65, width / 1280));
 
-      // 3. School of fish #1 (RTL upper sunlit current)
-      const s1Span = width + 220;
-      const s1X = width + 80 - ((t * 46 + width * 0.25) % s1Span);
-      const s1Y = height * 0.16 + Math.sin(t * 1.2) * 8;
-      drawAscii(ASCII_SCHOOL_RTL[frame2], s1X, s1Y, 13, "rgba(247, 249, 252, 0.85)");
+      // 3. School of blue fish (RTL across sunlit upper water)
+      const schoolSpan = width + 360;
+      const schoolX = width + 180 - ((t * 36 + 220) % schoolSpan);
+      const schoolY = height * 0.22 + Math.sin(t * 0.9) * 10;
+      drawSprite(sprites.school, schoolX, schoolY, 180 * scale, false, Math.sin(t * 0.9) * 0.03, 0.88);
 
-      // 4. School of fish #2 (LTR mid-upper current, Hot Pink)
-      const s2Span = width + 220;
-      const s2X = -180 + ((t * 52 + width * 0.6) % s2Span);
-      const s2Y = height * 0.34 + Math.cos(t * 1.4) * 10;
-      drawAscii(ASCII_SCHOOL_LTR[frame2], s2X, s2Y, 13, "rgba(255, 115, 165, 0.88)");
+      // 4. Golden reef fish pair (LTR mid-upper)
+      const goldSpan = width + 280;
+      const goldX = -140 + ((t * 42 + 480) % goldSpan);
+      const goldY = height * 0.37 + Math.sin(t * 1.2 + 1.1) * 12;
+      drawSprite(sprites.gold, goldX, goldY, 120 * scale, true, Math.cos(t * 1.2) * 0.04, 0.92);
 
-      // 5. ASCII Manta Ray (RTL mid-water, Merge Green)
-      const mSpan = width + 260;
-      const mX = width + 100 - ((t * 34 + width * 0.55) % mSpan);
-      const mY = height * 0.44 + Math.sin(t * 0.9) * 14;
-      drawAscii(ASCII_MANTA[frameSlow], mX, mY, 13, "rgba(94, 240, 111, 0.88)");
+      // 5. Manta ray gliding serenely (RTL mid-water)
+      const mantaSpan = width + 440;
+      const mantaX = width + 220 - ((t * 28 + 640) % mantaSpan);
+      const mantaY = height * 0.51 + Math.sin(t * 0.75 + 2.0) * 16;
+      drawSprite(sprites.manta, mantaX, mantaY, 210 * scale, false, Math.sin(t * 0.75) * 0.05, 0.92);
 
-      // 6. ASCII Sea Turtle (LTR lower-mid water, crisp white)
-      const tSpan = width + 240;
-      const tX = -160 + ((t * 30 + width * 0.15) % tSpan);
-      const tY = height * 0.62 + Math.sin(t * 1.0 + 1) * 10;
-      drawAscii(ASCII_TURTLE[frameSlow], tX, tY, 13, "rgba(201, 220, 255, 0.9)");
+      // 6. Sea turtle paddling (LTR lower water)
+      const turtleSpan = width + 360;
+      const turtleX = -180 + ((t * 24 + 140) % turtleSpan);
+      const turtleY = height * 0.67 + Math.sin(t * 0.85 + 0.5) * 10;
+      drawSprite(sprites.turtle, turtleX, turtleY, 145 * scale, true, Math.sin(t * 0.85) * 0.035, 0.93);
 
-      // 7. Two pulsing ASCII Jellyfish drifting gently
-      const j1X = width * 0.08 + Math.sin(t * 0.7) * 18;
-      const j1Y = height * 0.55 + Math.cos(t * 1.1) * 14;
-      drawAscii(ASCII_JELLY[frameSlow], j1X, j1Y, 12, "rgba(255, 115, 165, 0.82)");
-
-      const j2X = width * 0.9 + Math.cos(t * 0.6) * 16;
-      const j2Y = height * 0.32 + Math.sin(t * 1.0) * 14;
-      drawAscii(ASCII_JELLY[(frameSlow + 1) % 2], j2X, j2Y, 12, "rgba(94, 240, 111, 0.78)");
-
-      // 8. Waving ASCII Octopus perched near the right reef floor
-      const octX = Math.max(20, width - 170);
-      const octY = height - 185 + Math.sin(t * 1.3) * 5;
-      drawAscii(ASCII_OCTOPUS[frameSlow], octX, octY, 13, "rgba(255, 115, 165, 0.92)");
+      // 7. Coral octopus swaying gently on the right reef above the dock
+      const octX = width - 92 * scale;
+      const octY = height - 148 * scale + Math.sin(t * 1.1) * 6;
+      drawSprite(sprites.octopus, octX, octY, 128 * scale, false, Math.sin(t * 0.8) * 0.04, 0.96);
 
       if (!reducedMotion) {
         rafId = requestAnimationFrame(renderFrame);
@@ -313,11 +224,6 @@ function AsciiTankCanvas() {
   );
 }
 
-function truncateLabel(name: string, maxLen: number): string {
-  if (name.length <= maxLen) return name;
-  return `${name.slice(0, maxLen - 1)}…`;
-}
-
 export function LivingTankHero({
   repos,
   authenticated,
@@ -331,30 +237,49 @@ export function LivingTankHero({
 
   return (
     <section
-      aria-label="MergeTank living ASCII repository aquarium"
+      aria-label="MergeTank living repository aquarium"
       className="relative w-full overflow-hidden"
     >
-      {/* First texture-pack backdrop (cobalt underwater sunbeams + sandy floor) */}
+      {/* Full-bleed Cobalt Risograph underwater backdrop — fades seamlessly into #0d2f8e scroll texture */}
       <div
-        className="relative min-h-[620px] w-full lg:min-h-[680px]"
+        className="relative min-h-[600px] w-full lg:min-h-[660px]"
         style={{
           backgroundImage: "url('/tank/backdrop-full.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center 35%",
         }}
       >
-        {/* Seamless top readability scrim + bottom merge into #0d2f8e deep-scroll canvas */}
+        {/* Seamless top readability wash + bottom blend into exact #0d2f8e deep-scroll canvas */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(10, 35, 107, 0.62) 0%, rgba(13, 47, 142, 0.1) 26%, rgba(13, 47, 142, 0.08) 68%, rgba(13, 47, 142, 0.94) 93%, #0d2f8e 100%)",
+              "linear-gradient(180deg, rgba(10, 35, 107, 0.65) 0%, rgba(13, 47, 142, 0.08) 26%, rgba(13, 47, 142, 0.06) 66%, rgba(13, 47, 142, 0.92) 92%, #0d2f8e 100%)",
           }}
           aria-hidden="true"
         />
 
-        {/* 60fps Animated ASCII Sea Creatures, Swaying Kelp & Rising Bubbles */}
-        <AsciiTankCanvas />
+        {/* Coral reef seafloor foreground (blends naturally into cobalt depth) */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 select-none"
+          aria-hidden="true"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/tank/reef-floor.png"
+            alt=""
+            className="w-full max-h-[210px] object-cover object-bottom opacity-90"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, black 55%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, black 55%, transparent 100%)",
+            }}
+          />
+        </div>
+
+        {/* 60fps HTML5 Canvas animated creatures, caustic shafts & rising micro-bubbles */}
+        <AnimatedTankCanvas />
 
         {/* Top editorial overlay bar */}
         <div className="relative z-10 mx-auto max-w-[1320px] px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
@@ -425,22 +350,12 @@ export function LivingTankHero({
           </div>
         </div>
 
-        {/* Depth-stratified interactive ASCII Repo Bubbles (Desktop & Tablet) */}
-        <div className="relative z-10 mx-auto mt-1 hidden h-[400px] max-w-[1320px] px-4 sm:block sm:px-6 lg:h-[440px] lg:px-8">
+        {/* Depth-stratified floating repo bubbles (Desktop & Tablet interactive tank) */}
+        <div className="relative z-10 mx-auto mt-1 hidden h-[390px] max-w-[1320px] px-4 sm:block sm:px-6 lg:h-[430px] lg:px-8">
           {tankRepos.map((repo, idx) => {
             const slot = BUBBLE_SLOTS[idx];
             if (!slot) return null;
             const isSelected = idx === selectedIndex;
-            const isSurface = slot.zone === "Sunlit Surface";
-            const isMid = slot.zone === "Mid-Current";
-
-            const accentColor = isSurface
-              ? "var(--accent-sun)"
-              : isMid
-                ? "var(--accent-coral)"
-                : "var(--ink-secondary)";
-
-            const label = truncateLabel(repo.name, isSurface ? 12 : 10);
 
             return (
               <button
@@ -449,54 +364,48 @@ export function LivingTankHero({
                 onClick={() => setSelectedIndex(idx)}
                 onMouseEnter={() => setSelectedIndex(idx)}
                 aria-label={`${repo.fullName} — Velocity score ${repo.velocityScore}, ${repo.mergedPrs30d} human PRs merged in 30 days`}
-                className="tank-bubble-bob absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-2xl px-3 py-2 text-center focus-visible:outline-2"
+                className="tank-bubble-bob group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus-visible:outline-2"
                 style={{
                   left: `${slot.xPct}%`,
                   top: `${slot.yPct}%`,
+                  width: `${slot.sizePx}px`,
+                  height: `${slot.sizePx}px`,
                   animationDuration: `${slot.durationSec}s`,
                   animationDelay: `${slot.delaySec}s`,
-                  backgroundColor: isSelected
-                    ? "rgba(8, 28, 87, 0.94)"
-                    : "rgba(10, 35, 107, 0.76)",
-                  backdropFilter: "blur(8px)",
-                  WebkitBackdropFilter: "blur(8px)",
-                  border: isSelected
-                    ? "2px solid var(--ink-primary)"
-                    : `1.5px solid ${accentColor}`,
-                  boxShadow: "3px 3px 0 var(--shadow-card)",
+                  outline: isSelected ? "2.5px solid var(--ink-primary)" : "none",
+                  outlineOffset: "4px",
                 }}
               >
-                <span
-                  className="font-mono-num block text-[10px] leading-none"
-                  style={{ color: accentColor }}
-                  aria-hidden="true"
-                >
-                  {isSurface ? "╭─── ° ───╮" : "╭── o ──╮"}
-                </span>
-                <span
-                  className="font-mono-num mt-1 block text-sm font-bold leading-none sm:text-base"
-                  style={{ color: accentColor }}
-                >
-                  {repo.velocityScore}
-                </span>
-                <span
-                  className="font-mono-num mt-1 block text-xs font-semibold leading-tight"
-                  style={{ color: "var(--ink-primary)" }}
-                >
-                  {label}
-                </span>
-                <span
-                  className="font-mono-num mt-0.5 block text-[10px] leading-none"
-                  style={{ color: "var(--ink-muted)" }}
-                >
-                  {repo.mergedPrs30d} PRs
-                </span>
-                <span
-                  className="font-mono-num mt-1 block text-[10px] leading-none"
-                  style={{ color: accentColor }}
-                  aria-hidden="true"
-                >
-                  {isSurface ? "╰─────────╯" : "╰───────╯"}
+                {/* Hand-painted Merge-Green / Hot-Pink glass bubble */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slot.img}
+                  alt=""
+                  className="pointer-events-none h-full w-full object-contain"
+                  style={{
+                    filter: "drop-shadow(0 6px 14px rgba(7, 16, 48, 0.5))",
+                  }}
+                />
+                {/* Crisp repo label & velocity score inside bubble */}
+                <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2.5 text-center">
+                  <span
+                    className="font-mono-num text-sm font-bold leading-none sm:text-base"
+                    style={{
+                      color: "var(--ink-on-accent)",
+                      textShadow: "0 1px 6px rgba(255, 255, 255, 0.9)",
+                    }}
+                  >
+                    {repo.velocityScore}
+                  </span>
+                  <span
+                    className="mt-1 max-w-full truncate text-[11px] font-bold leading-tight"
+                    style={{
+                      color: "var(--ink-on-accent)",
+                      textShadow: "0 1px 6px rgba(255, 255, 255, 0.92)",
+                    }}
+                  >
+                    {repo.name}
+                  </span>
                 </span>
               </button>
             );
@@ -512,7 +421,7 @@ export function LivingTankHero({
                 key={repo.id}
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
-                className="btn-press flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 font-mono-num text-xs font-semibold cursor-pointer"
+                className="btn-press flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: isSelected
                     ? "var(--accent-sun)"
@@ -523,7 +432,7 @@ export function LivingTankHero({
                   border: "1.5px solid var(--border-strong)",
                 }}
               >
-                <span>{repo.velocityScore}</span>
+                <span className="font-mono-num">{repo.velocityScore}</span>
                 <span>{repo.name}</span>
               </button>
             );
