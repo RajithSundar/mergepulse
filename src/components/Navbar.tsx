@@ -54,7 +54,7 @@ export function Navbar() {
       <header
         className="sticky top-0 z-30 w-full border-b"
         style={{
-          backgroundColor: "rgba(7, 26, 41, 0.84)",
+          backgroundColor: "rgba(10, 35, 107, 0.88)",
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
           borderColor: "var(--border-hairline)",
@@ -67,28 +67,17 @@ export function Navbar() {
               className="flex items-center gap-2.5 text-base font-semibold tracking-tight"
               style={{ color: "var(--ink-primary)" }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-mascot.png"
+                alt=""
+                className="h-9 w-9 object-contain"
+              />
               <span
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: "var(--accent-sun)",
-                  border: "1.5px solid var(--ink-on-accent)",
-                }}
-                aria-hidden="true"
+                className="font-display text-lg font-bold tracking-tight"
+                style={{ color: "var(--accent-coral)" }}
               >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                  <circle cx="4" cy="4" r="2" fill="var(--ink-on-accent)" />
-                  <circle cx="12" cy="12" r="2" fill="var(--ink-on-accent)" />
-                  <circle cx="12" cy="4" r="2" fill="var(--ink-on-accent)" />
-                  <path
-                    d="M4 6v4a2 2 0 0 0 2 2h4M12 6v4"
-                    stroke="var(--ink-on-accent)"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              <span className="font-display text-lg font-semibold">
-                MergeTank
+                MERGETANK
               </span>
             </Link>
 
@@ -226,7 +215,7 @@ export function Navbar() {
         aria-label="Mobile navigation"
         className="mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t md:hidden"
         style={{
-          backgroundColor: "rgba(7, 26, 41, 0.94)",
+          backgroundColor: "rgba(10, 35, 107, 0.94)",
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
           borderColor: "var(--border-hairline)",

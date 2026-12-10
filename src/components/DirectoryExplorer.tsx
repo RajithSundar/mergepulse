@@ -216,47 +216,101 @@ export function DirectoryExplorer({
     setPage(1);
   }
 
-  async function handleLiveSync() {
-    if (syncing) return;
-    setSyncing(true);
-    setSyncNotice(null);
-    try {
-      const res = await fetch("/api/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hours: 2, limit: 80 }),
-      });
-      const data = (await res.json()) as {
-        enriched?: number;
-        source?: string;
-        error?: string;
-      };
-      if (!res.ok) {
-        if (res.status === 401) {
-          window.dispatchEvent(new Event("mergetank:open-auth"));
+  const autoSyncTriggered = useRef(false);
+
+  const runLiveSync = useCallback(
+    async (mode: "manual" | "auto") => {
+      if (syncing) return;
+      setSyncing(true);
+      if (mode === "manual") setSyncNotice(null);
+      try {
+        const res = await fetch("/api/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ limit: 20, mode }),
+          signal: AbortSignal.timeout(50_000),
+        });
+        let data: {
+          enriched?: number;
+          skipped?: boolean;
+          source?: string;
+          error?: string;
+        } = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = { error: `Sync returned HTTP ${res.status}` };
         }
-        setSyncNotice(data.error ?? "Sync failed");
-        return;
+        if (!res.ok) {
+          if (res.status === 401) {
+            window.dispatchEvent(new Event("mergetank:open-auth"));
+          }
+          if (mode === "manual") {
+            setSyncNotice(data.error ?? "Sync failed — please try again.");
+          }
+          return;
+        }
+        if (data.skipped) {
+          if (mode === "manual") {
+            setSyncNotice(
+              "Index was just refreshed minutes ago — already up to date."
+            );
+          }
+          return;
+        }
+        const added = data.enriched ?? 0;
+        if (added > 0 || mode === "manual") {
+          setSyncNotice(
+            `Synced ${added} live GitHub repositories for everyone (${data.source ?? "github-search"})`
+          );
+          router.refresh();
+          const params = new URLSearchParams();
+          if (q.trim()) params.set("q", q.trim());
+          if (language) params.set("language", language);
+          if (topic) params.set("topic", topic);
+          if (maxMergeHours) params.set("maxMergeHours", maxMergeHours);
+          if (goodFirstIssuesOnly) params.set("goodFirstIssuesOnly", "true");
+          if (hideBotHeavy) params.set("hideBotHeavy", "true");
+          if (sort !== "velocity") params.set("sort", sort);
+          await fetchResults(params);
+        }
+      } catch {
+        if (mode === "manual") {
+          setSyncNotice("Sync timed out or hit a network error — please retry.");
+        }
+      } finally {
+        setSyncing(false);
       }
-      setSyncNotice(
-        `Added ${data.enriched ?? 0} live GitHub repositories (${data.source ?? "gharchive"})`
-      );
-      router.refresh();
-      const params = new URLSearchParams();
-      if (q.trim()) params.set("q", q.trim());
-      if (language) params.set("language", language);
-      if (topic) params.set("topic", topic);
-      if (maxMergeHours) params.set("maxMergeHours", maxMergeHours);
-      if (goodFirstIssuesOnly) params.set("goodFirstIssuesOnly", "true");
-      if (hideBotHeavy) params.set("hideBotHeavy", "true");
-      if (sort !== "velocity") params.set("sort", sort);
-      await fetchResults(params);
-    } catch {
-      setSyncNotice("Network error while syncing");
-    } finally {
-      setSyncing(false);
-    }
+    },
+    [
+      syncing,
+      router,
+      q,
+      language,
+      topic,
+      maxMergeHours,
+      goodFirstIssuesOnly,
+      hideBotHeavy,
+      sort,
+      fetchResults,
+    ]
+  );
+
+  async function handleLiveSync() {
+    await runLiveSync("manual");
   }
+
+  // Automatically trigger a fast shared sync right after GitHub sign-in (?justSignedIn=1)
+  useEffect(() => {
+    if (autoSyncTriggered.current) return;
+    if (searchParams.get("justSignedIn") === "1") {
+      autoSyncTriggered.current = true;
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.delete("justSignedIn");
+      window.history.replaceState({}, "", nextUrl.toString());
+      void runLiveSync("auto");
+    }
+  }, [searchParams, runLiveSync]);
 
   return (
     <section

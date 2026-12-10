@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
       source: "oauth",
     });
 
-    const res = NextResponse.redirect(new URL("/", origin));
+    const res = NextResponse.redirect(new URL("/?justSignedIn=1", origin));
     res.cookies.delete(OAUTH_STATE_COOKIE);
     res.cookies.set(SESSION_COOKIE, sealed, {
       httpOnly: true,

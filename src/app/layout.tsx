@@ -9,8 +9,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#071a29" },
-    { media: "(prefers-color-scheme: dark)", color: "#071a29" },
+    { media: "(prefers-color-scheme: light)", color: "#0d2f8e" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d2f8e" },
   ],
 };
 

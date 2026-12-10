@@ -1,48 +1,50 @@
-/* Hallmark · v2.0.0 · theme: custom (by request) · genre: editorial · posture: committed · hero: full-bleed · nav: edge-aligned · footer: minimal · signature: living-underwater-repo-tank */
-/* critique: deep hand-painted ocean teal canvas, sunlit gold & lagoon cyan accents, sea-glass surfaces, buoyant depth-stratified repo bubbles */
+/* Hallmark · v2.0.0 · theme: custom (by request) · genre: editorial · posture: committed · hero: full-bleed · nav: edge-aligned · footer: minimal · signature: cobalt-risograph-living-tank */
+/* critique: electric cobalt blue continuous ocean canvas, hot pink and merge-green comic sticker accents inspired by the MergeTank octopus logo */
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #071a29;
-  --bg-surface: #0c263a;
-  --bg-surface-glass: rgba(10, 32, 49, 0.78);
-  --bg-subtle: #12354e;
-  --bg-inset: #091f31;
+  --bg-canvas: #0d2f8e;
+  --bg-surface: #0a236b;
+  --bg-surface-glass: rgba(10, 35, 107, 0.82);
+  --bg-subtle: #153ba8;
+  --bg-inset: #081c57;
 
-  --ink-primary: #eef8fc;
-  --ink-secondary: #a9d0e2;
-  --ink-muted: #74a2b8;
-  --ink-on-accent: #061826;
+  --ink-primary: #f7f9fc;
+  --ink-secondary: #c9dcff;
+  --ink-muted: #93b5f5;
+  --ink-on-accent: #0b1120;
 
-  --border-hairline: rgba(148, 214, 238, 0.16);
-  --border-strong: rgba(148, 214, 238, 0.34);
+  --border-hairline: rgba(247, 249, 252, 0.18);
+  --border-strong: rgba(247, 249, 252, 0.36);
+  --shadow-card: rgba(7, 16, 48, 0.55);
+  --shadow-panel: rgba(7, 16, 48, 0.65);
 
-  --accent-sun: #f5c96b;
-  --accent-sun-soft: rgba(245, 201, 107, 0.16);
-  --accent-cyan: #4dd6eb;
-  --accent-cyan-soft: rgba(77, 214, 235, 0.15);
-  --accent-coral: #f08a6c;
-  --accent-coral-soft: rgba(240, 138, 108, 0.16);
+  --accent-sun: #30c844;
+  --accent-sun-soft: rgba(48, 200, 68, 0.18);
+  --accent-cyan: #ff4f8b;
+  --accent-cyan-soft: rgba(255, 79, 139, 0.18);
+  --accent-coral: #ff4f8b;
+  --accent-coral-soft: rgba(255, 79, 139, 0.18);
 
-  /* Semantic aliases for existing components */
-  --accent-lime: #f5c96b;
-  --accent-lime-soft: rgba(245, 201, 107, 0.18);
-  --accent-violet: #4dd6eb;
-  --accent-violet-soft: rgba(77, 214, 235, 0.16);
-  --accent-violet-ink: #7be5f5;
+  /* Semantic aliases for all MergeTank components */
+  --accent-lime: #30c844;
+  --accent-lime-soft: rgba(48, 200, 68, 0.2);
+  --accent-violet: #ff4f8b;
+  --accent-violet-soft: rgba(255, 79, 139, 0.18);
+  --accent-violet-ink: #ff8fb6;
 
   --semantic-good: #4ade80;
-  --semantic-good-bg: rgba(74, 222, 128, 0.14);
-  --semantic-warn: #fbbf24;
-  --semantic-warn-bg: rgba(251, 191, 36, 0.15);
-  --semantic-bad: #f87171;
-  --semantic-bad-bg: rgba(248, 113, 113, 0.15);
+  --semantic-good-bg: rgba(74, 222, 128, 0.18);
+  --semantic-warn: #fde047;
+  --semantic-warn-bg: rgba(253, 224, 71, 0.18);
+  --semantic-bad: #fb7185;
+  --semantic-bad-bg: rgba(251, 113, 133, 0.18);
 
-  --heat-0: #0f2e45;
-  --heat-1: #14532d;
-  --heat-2: #15803d;
-  --heat-3: #22c55e;
-  --heat-4: #4ade80;
+  --heat-0: #11308a;
+  --heat-1: #166534;
+  --heat-2: #1fa338;
+  --heat-3: #30c844;
+  --heat-4: #5ef06f;
 
   --radius-control: 10px;
   --radius-card: 16px;
@@ -71,6 +73,10 @@ html,
 body {
   overflow-x: clip;
   background-color: var(--bg-canvas);
+  background-image: url("/tank/backdrop-deep-scroll.jpg");
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: top center;
   color: var(--ink-primary);
   font-family: var(--font-body);
   font-size: 16px;
@@ -132,24 +138,29 @@ select:focus-visible {
 }
 
 .btn-primary {
-  background-color: var(--accent-sun);
+  background-color: var(--accent-coral);
   color: var(--ink-on-accent);
+  border: 1.5px solid var(--ink-on-accent);
   border-radius: var(--radius-pill);
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink-on-accent);
 }
 
 .btn-secondary {
   background-color: var(--bg-surface-glass);
   color: var(--ink-primary);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-pill);
 }
 
 .surface-card {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-surface-glass);
   color: var(--ink-primary);
-  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid var(--border-hairline);
   border-radius: var(--radius-card);
+  box-shadow: 3px 3px 0 var(--shadow-card);
   transition-property: border-color, transform;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-out);
@@ -158,16 +169,17 @@ select:focus-visible {
 .glass-panel {
   background-color: var(--bg-surface-glass);
   color: var(--ink-primary);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-panel);
+  box-shadow: 4px 4px 0 var(--shadow-panel);
 }
 
 .control-input {
   background-color: var(--bg-inset);
   color: var(--ink-primary);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-control);
   transition-property: border-color, background-color;
   transition-duration: var(--duration-fast);
@@ -181,17 +193,17 @@ select:focus-visible {
 /* Hover refinements gated for fine pointer devices only */
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
-    background-color: var(--accent-cyan);
+    background-color: var(--accent-sun);
     color: var(--ink-on-accent);
   }
 
   .btn-secondary:hover {
     background-color: var(--bg-subtle);
-    border-color: var(--accent-cyan);
+    border-color: var(--accent-sun);
   }
 
   .surface-card-interactive:hover {
-    border-color: var(--accent-cyan);
+    border-color: var(--accent-coral);
   }
 }
 
@@ -235,7 +247,7 @@ select:focus-visible {
   }
 }
 
-/* Living MergeTank underwater motion (GPU-composited transform only) */
+/* Living MergeTank buoyant bubble motion (GPU-composited transform only) */
 @keyframes tank-bob {
   0%,
   100% {
@@ -246,63 +258,10 @@ select:focus-visible {
   }
 }
 
-@keyframes swim-rtl {
-  0% {
-    transform: translate3d(108vw, 0, 0);
-  }
-  50% {
-    transform: translate3d(45vw, -12px, 0);
-  }
-  100% {
-    transform: translate3d(-28vw, 4px, 0);
-  }
-}
-
-@keyframes swim-ltr {
-  0% {
-    transform: translate3d(-26vw, 0, 0) scaleX(-1);
-  }
-  50% {
-    transform: translate3d(42vw, -10px, 0) scaleX(-1);
-  }
-  100% {
-    transform: translate3d(108vw, 6px, 0) scaleX(-1);
-  }
-}
-
-@keyframes octopus-sway {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-1.5deg);
-  }
-  50% {
-    transform: translate3d(6px, -6px, 0) rotate(1.5deg);
-  }
-}
-
 .tank-bubble-bob {
   animation-name: tank-bob;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
-}
-
-.tank-creature-rtl {
-  animation-name: swim-rtl;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-
-.tank-creature-ltr {
-  animation-name: swim-ltr;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-
-.tank-octopus {
-  animation: octopus-sway 7s ease-in-out infinite;
-  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {

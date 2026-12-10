@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Readable } from "node:stream";
 import crypto from "node:crypto";
-import { desc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, or } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 import { getDb, ensureSchema } from "@/db";
 import {
@@ -11,16 +10,13 @@ import {
   repoUniversities,
   syncRuns,
 } from "@/db/schema";
-import {
-  ghArchiveHourUrl,
-  parseGhArchiveGzipStream,
-  finalizeTallies,
-} from "@/lib/gharchive";
 import { enrichRepoBatch } from "@/lib/github";
 import {
   extractUniversitySlugFromTopics,
   isTrustedCampusOrg,
 } from "@/lib/university-matching";
+
+export const maxDuration = 60;
 
 /**
  * Single GraphQL query to discover all public repos tagged with `topic:mergetank`.
@@ -209,20 +205,49 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let hours = 2;
-  let limit = 80;
+  let limit = 20;
+  let mode: "manual" | "auto" = "manual";
   try {
-    const body = (await req.json()) as { hours?: number; limit?: number };
-    if (body.hours && body.hours >= 1 && body.hours <= 6) hours = body.hours;
-    if (body.limit && body.limit >= 10 && body.limit <= 150) limit = body.limit;
+    const body = (await req.json()) as {
+      limit?: number;
+      mode?: "manual" | "auto";
+    };
+    if (body.limit && body.limit >= 5 && body.limit <= 40) limit = body.limit;
+    if (body.mode === "auto") mode = "auto";
   } catch {
     // defaults are fine
   }
 
   await ensureSchema();
   const db = getDb();
-  const runId = crypto.randomUUID();
   const startedAt = Date.now();
+
+  // For automatic sign-in syncs, skip if another user already synced fresh repos within the last 5 minutes
+  if (mode === "auto") {
+    const fiveMinAgo = startedAt - 5 * 60_000;
+    const recentRun = await db
+      .select({ id: syncRuns.id, itemsProcessed: syncRuns.itemsProcessed })
+      .from(syncRuns)
+      .where(
+        and(
+          eq(syncRuns.status, "success"),
+          gt(syncRuns.finishedAt, fiveMinAgo)
+        )
+      )
+      .orderBy(desc(syncRuns.finishedAt))
+      .limit(1);
+
+    if (recentRun.length > 0) {
+      return NextResponse.json({
+        ok: true,
+        skipped: true,
+        source: "shared-cache",
+        enriched: 0,
+      });
+    }
+  }
+
+  const runId = crypto.randomUUID();
   const staleCutoff = startedAt - 24 * 3_600_000;
 
   await db.insert(syncRuns).values({
@@ -234,8 +259,8 @@ export async function POST(req: NextRequest) {
   });
 
   try {
-    // First pull any unenriched or stale candidates already in repo_candidates
-    let queued = await db
+    // 1. Pull unenriched or stale candidates already in repo_candidates
+    const queued = await db
       .select()
       .from(repoCandidates)
       .where(
@@ -247,68 +272,8 @@ export async function POST(req: NextRequest) {
       .orderBy(desc(repoCandidates.prEventCount))
       .limit(limit);
 
-    let discoverySource: "gharchive-queue" | "gharchive-live" | "github-search" =
+    let discoverySource: "gharchive-queue" | "github-search" =
       "gharchive-queue";
-
-    // If queue has fewer than `limit` repos, stream fresh GH Archive hours
-    if (queued.length < limit) {
-      discoverySource = "gharchive-live";
-      const acc = new Map<
-        string,
-        { count: number; actors: Set<string>; lastSeenAt: number }
-      >();
-
-      const now = Date.now();
-      for (let offset = 2; offset < 2 + hours; offset++) {
-        const target = new Date(now - offset * 3_600_000);
-        const url = ghArchiveHourUrl(target);
-        try {
-          const res = await fetch(url, {
-            headers: { "User-Agent": "MergeTank/0.1" },
-            signal: AbortSignal.timeout(20_000),
-          });
-          if (!res.ok || !res.body) continue;
-          const nodeStream = Readable.fromWeb(
-            res.body as unknown as import("node:stream/web").ReadableStream
-          );
-          await parseGhArchiveGzipStream(nodeStream, acc);
-        } catch {
-          // continue to next hour
-        }
-      }
-
-      const tallies = finalizeTallies(acc, 1).slice(0, 600);
-      for (const c of tallies) {
-        await db
-          .insert(repoCandidates)
-          .values({
-            fullName: c.fullName,
-            prEventCount: c.prEventCount,
-            uniqueActors: c.uniqueActors,
-            lastSeenAt: c.lastSeenAt,
-          })
-          .onConflictDoUpdate({
-            target: repoCandidates.fullName,
-            set: {
-              prEventCount: sql`${repoCandidates.prEventCount} + ${c.prEventCount}`,
-              uniqueActors: sql`max(${repoCandidates.uniqueActors}, ${c.uniqueActors})`,
-              lastSeenAt: c.lastSeenAt,
-            },
-          });
-      }
-
-      queued = await db
-        .select()
-        .from(repoCandidates)
-        .where(
-          or(
-            isNull(repoCandidates.lastEnrichedAt),
-            lt(repoCandidates.lastEnrichedAt, staleCutoff)
-          )
-        )
-        .orderBy(desc(repoCandidates.prEventCount))
-        .limit(limit);
-    }
 
     let targets: Array<{ owner: string; name: string; fullName: string }> =
       queued
@@ -321,6 +286,7 @@ export async function POST(req: NextRequest) {
             x !== null
         );
 
+    // 2. Always top up with fresh live GitHub Search repos (fast, <1s, avoids 100MB GH Archive timeouts in web requests)
     if (targets.length < limit) {
       const existingRows = await db
         .select({ id: repositories.id })
@@ -334,13 +300,12 @@ export async function POST(req: NextRequest) {
         excludeIds
       );
       if (extra.length > 0) {
-        discoverySource =
-          targets.length > 0 ? "gharchive-live" : "github-search";
+        discoverySource = "github-search";
         targets = [...targets, ...extra];
       }
     }
 
-    // Enrich in batches of 10 via GitHub GraphQL
+    // 3. Enrich in batches of 10 via GitHub GraphQL (stored globally in Turso for all users)
     let enrichedCount = 0;
     let rateLimitRemaining: number | null = null;
 
@@ -354,12 +319,14 @@ export async function POST(req: NextRequest) {
       rateLimitRemaining = rem;
 
       const now = Date.now();
-      for (const item of batch) {
-        await db
-          .update(repoCandidates)
-          .set({ lastEnrichedAt: now })
-          .where(eq(repoCandidates.fullName, item.fullName));
-      }
+      await Promise.all(
+        batch.map((item) =>
+          db
+            .update(repoCandidates)
+            .set({ lastEnrichedAt: now })
+            .where(eq(repoCandidates.fullName, item.fullName))
+        )
+      );
 
       if (rem !== null && rem < 100) break;
     }

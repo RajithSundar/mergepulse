@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Compass, GitCompareArrows, Github } from "lucide-react";
 import type { RepoListItem } from "@/lib/queries";
@@ -24,9 +24,9 @@ interface BubbleSlot {
   zone: "Sunlit Surface" | "Mid-Current" | "Reef Floor";
 }
 
-// Carefully composed non-overlapping coordinates stratified by merge velocity depth
+// Stratified by merge velocity: Merge-Green orbs at the sunlit surface, Hot-Pink orbs in mid & reef zones
 const BUBBLE_SLOTS: BubbleSlot[] = [
-  // Sunlit Surface (top 4 — highest velocity / most active)
+  // Sunlit Surface (top 4 — highest velocity / Merge Green)
   { xPct: 16, yPct: 24, sizePx: 118, img: "/tank/bubble-sun-1.png", durationSec: 5.8, delaySec: 0, zone: "Sunlit Surface" },
   { xPct: 38, yPct: 19, sizePx: 126, img: "/tank/bubble-sun-2.png", durationSec: 6.4, delaySec: 0.7, zone: "Sunlit Surface" },
   { xPct: 62, yPct: 21, sizePx: 122, img: "/tank/bubble-sun-3.png", durationSec: 5.5, delaySec: 1.2, zone: "Sunlit Surface" },
@@ -45,6 +45,185 @@ const BUBBLE_SLOTS: BubbleSlot[] = [
   { xPct: 87, yPct: 67, sizePx: 80, img: "/tank/bubble-deep-3.png", durationSec: 6.5, delaySec: 1.1, zone: "Reef Floor" },
 ];
 
+/**
+ * 60fps HTML5 Canvas aquarium renderer: animates the 5 sticker sea creatures,
+ * rising ambient micro-bubbles, and subtle sunlit caustic shafts.
+ * Respects prefers-reduced-motion by drawing a single calm frame.
+ */
+function AnimatedTankCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const loadImg = (src: string) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    };
+
+    const sprites = {
+      school: loadImg("/tank/school-fish.png"),
+      gold: loadImg("/tank/gold-fish.png"),
+      manta: loadImg("/tank/manta-ray.png"),
+      turtle: loadImg("/tank/sea-turtle.png"),
+      octopus: loadImg("/tank/octopus.png"),
+    };
+
+    // Deterministic ambient micro-bubbles rising from the reef
+    const ambientBubbles = Array.from({ length: 26 }, (_, i) => ({
+      xFrac: ((i * 37) % 97) / 100 + 0.015,
+      yOffset: ((i * 53) % 100) / 100,
+      radius: 2 + (i % 5) * 1.4,
+      speed: 0.022 + (i % 4) * 0.008,
+      wobbleAmp: 4 + (i % 4) * 2.5,
+      wobbleFreq: 1.2 + (i % 3) * 0.5,
+      isGreen: i % 5 === 0,
+      isPink: i % 7 === 0,
+    }));
+
+    let width = 0;
+    let height = 0;
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const drawSprite = (
+      img: HTMLImageElement,
+      x: number,
+      y: number,
+      targetW: number,
+      flipX: boolean,
+      rotRad: number,
+      alpha = 0.94
+    ) => {
+      if (!img.complete || img.naturalWidth === 0) return;
+      const targetH = (img.naturalHeight / img.naturalWidth) * targetW;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      if (rotRad) ctx.rotate(rotRad);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(img, -targetW / 2, -targetH / 2, targetW, targetH);
+      ctx.restore();
+    };
+
+    const renderFrame = (now: number) => {
+      const t = reducedMotion ? 12 : (now - startTime) / 1000;
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Subtle swaying caustic light shafts from sunlit top-center
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const sway = Math.sin(t * 0.45 + i * 1.4) * 28;
+        const baseX = width * (0.28 + i * 0.15) + sway;
+        const grad = ctx.createLinearGradient(baseX, 0, baseX + 60, height * 0.8);
+        grad.addColorStop(0, "rgba(180, 218, 255, 0.12)");
+        grad.addColorStop(1, "rgba(180, 218, 255, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(baseX - 28, 0);
+        ctx.lineTo(baseX + 36, 0);
+        ctx.lineTo(baseX + 120, height * 0.82);
+        ctx.lineTo(baseX - 10, height * 0.82);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. Rising ambient micro-bubbles
+      for (const b of ambientBubbles) {
+        const prog = (b.yOffset + t * b.speed) % 1;
+        const y = height * (1 - prog);
+        const x =
+          width * b.xFrac + Math.sin(t * b.wobbleFreq + b.yOffset * 10) * b.wobbleAmp;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = b.isGreen
+          ? "rgba(48, 200, 68, 0.34)"
+          : b.isPink
+            ? "rgba(255, 79, 139, 0.3)"
+            : "rgba(247, 249, 252, 0.24)";
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(247, 249, 252, 0.45)";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const scale = Math.min(1, Math.max(0.65, width / 1280));
+
+      // 3. School of blue fish (RTL across sunlit upper water)
+      const schoolSpan = width + 360;
+      const schoolX = width + 180 - ((t * 36 + 220) % schoolSpan);
+      const schoolY = height * 0.22 + Math.sin(t * 0.9) * 10;
+      drawSprite(sprites.school, schoolX, schoolY, 180 * scale, false, Math.sin(t * 0.9) * 0.03, 0.88);
+
+      // 4. Golden reef fish pair (LTR mid-upper)
+      const goldSpan = width + 280;
+      const goldX = -140 + ((t * 42 + 480) % goldSpan);
+      const goldY = height * 0.37 + Math.sin(t * 1.2 + 1.1) * 12;
+      drawSprite(sprites.gold, goldX, goldY, 120 * scale, true, Math.cos(t * 1.2) * 0.04, 0.92);
+
+      // 5. Manta ray gliding serenely (RTL mid-water)
+      const mantaSpan = width + 440;
+      const mantaX = width + 220 - ((t * 28 + 640) % mantaSpan);
+      const mantaY = height * 0.51 + Math.sin(t * 0.75 + 2.0) * 16;
+      drawSprite(sprites.manta, mantaX, mantaY, 210 * scale, false, Math.sin(t * 0.75) * 0.05, 0.92);
+
+      // 6. Sea turtle paddling (LTR lower water)
+      const turtleSpan = width + 360;
+      const turtleX = -180 + ((t * 24 + 140) % turtleSpan);
+      const turtleY = height * 0.67 + Math.sin(t * 0.85 + 0.5) * 10;
+      drawSprite(sprites.turtle, turtleX, turtleY, 145 * scale, true, Math.sin(t * 0.85) * 0.035, 0.93);
+
+      // 7. Coral octopus swaying gently on the right reef above the dock
+      const octX = width - 92 * scale;
+      const octY = height - 148 * scale + Math.sin(t * 1.1) * 6;
+      drawSprite(sprites.octopus, octX, octY, 128 * scale, false, Math.sin(t * 0.8) * 0.04, 0.96);
+
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    rafId = requestAnimationFrame(renderFrame);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    />
+  );
+}
+
 export function LivingTankHero({
   repos,
   authenticated,
@@ -59,10 +238,9 @@ export function LivingTankHero({
   return (
     <section
       aria-label="MergeTank living repository aquarium"
-      className="relative w-full overflow-hidden border-b"
-      style={{ borderColor: "var(--border-hairline)" }}
+      className="relative w-full overflow-hidden"
     >
-      {/* Full-bleed hand-painted underwater backdrop */}
+      {/* Full-bleed Cobalt Risograph underwater backdrop — fades seamlessly into #0d2f8e scroll texture */}
       <div
         className="relative min-h-[600px] w-full lg:min-h-[660px]"
         style={{
@@ -71,83 +249,47 @@ export function LivingTankHero({
           backgroundPosition: "center 35%",
         }}
       >
-        {/* Atmospheric top & bottom scrims for crisp readability */}
+        {/* Seamless top readability wash + bottom blend into exact #0d2f8e deep-scroll canvas */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(7, 26, 41, 0.72) 0%, rgba(7, 26, 41, 0.14) 28%, rgba(7, 26, 41, 0.12) 68%, rgba(7, 26, 41, 0.94) 100%)",
+              "linear-gradient(180deg, rgba(10, 35, 107, 0.65) 0%, rgba(13, 47, 142, 0.08) 26%, rgba(13, 47, 142, 0.06) 66%, rgba(13, 47, 142, 0.92) 92%, #0d2f8e 100%)",
           }}
           aria-hidden="true"
         />
 
-        {/* Animated hand-painted sea creatures swimming behind bubbles */}
+        {/* Coral reef seafloor foreground (blends naturally into cobalt depth) */}
         <div
-          className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+          className="pointer-events-none absolute inset-x-0 bottom-0 select-none"
           aria-hidden="true"
         >
-          {/* School of blue fish in sunlit upper water */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/tank/school-fish.png"
-            alt=""
-            className="tank-creature-rtl absolute top-[18%] left-0 w-36 opacity-80 sm:w-48"
-            style={{ animationDuration: "38s", animationDelay: "-8s" }}
-          />
-
-          {/* Golden reef fish pair cruising mid-upper current */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/tank/gold-fish.png"
-            alt=""
-            className="tank-creature-ltr absolute top-[34%] left-0 w-24 opacity-85 sm:w-32"
-            style={{ animationDuration: "31s", animationDelay: "-14s" }}
-          />
-
-          {/* Manta ray gliding through mid-water */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/tank/manta-ray.png"
-            alt=""
-            className="tank-creature-rtl absolute top-[44%] left-0 w-40 opacity-85 sm:w-56"
-            style={{ animationDuration: "46s", animationDelay: "-22s" }}
-          />
-
-          {/* Sea turtle cruising near the lower reef */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/tank/sea-turtle.png"
-            alt=""
-            className="tank-creature-ltr absolute top-[62%] left-0 w-28 opacity-85 sm:w-40"
-            style={{ animationDuration: "52s", animationDelay: "-6s" }}
-          />
-
-          {/* Coral reef seafloor foreground */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/tank/reef-floor.png"
             alt=""
-            className="absolute bottom-0 left-0 right-0 w-full max-h-[220px] object-cover object-bottom opacity-95"
-          />
-
-          {/* Coral octopus resting gently on the right reef above the dock */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/tank/octopus.png"
-            alt=""
-            className="tank-octopus absolute bottom-[108px] right-[4%] w-24 opacity-95 sm:w-32"
+            className="w-full max-h-[210px] object-cover object-bottom opacity-90"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, black 55%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, black 55%, transparent 100%)",
+            }}
           />
         </div>
+
+        {/* 60fps HTML5 Canvas animated creatures, caustic shafts & rising micro-bubbles */}
+        <AnimatedTankCanvas />
 
         {/* Top editorial overlay bar */}
         <div className="relative z-10 mx-auto max-w-[1320px] px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
               <h1
-                className="font-display text-3xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl"
+                className="font-display text-3xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl"
                 style={{
                   color: "var(--ink-primary)",
-                  textShadow: "0 2px 18px rgba(7, 26, 41, 0.7)",
+                  textShadow: "0 2px 12px rgba(0, 0, 0, 0.55)",
                 }}
               >
                 Where active repos rise to the surface
@@ -156,8 +298,8 @@ export function LivingTankHero({
                 className="mt-2 text-sm font-medium leading-relaxed sm:text-base"
                 style={{
                   color: "var(--ink-primary)",
-                  opacity: 0.92,
-                  textShadow: "0 2px 14px rgba(7, 26, 41, 0.95)",
+                  opacity: 0.94,
+                  textShadow: "0 2px 10px rgba(0, 0, 0, 0.65)",
                 }}
               >
                 Live open-source repositories ranked by human PR velocity.
@@ -171,7 +313,7 @@ export function LivingTankHero({
                 <>
                   <Link
                     href="/similar"
-                    className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
+                    className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold"
                   >
                     <GitCompareArrows className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                     Find similar repos
@@ -190,7 +332,7 @@ export function LivingTankHero({
                     onClick={() =>
                       window.dispatchEvent(new CustomEvent("mergetank:open-auth"))
                     }
-                    className="btn-press btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold cursor-pointer"
+                    className="btn-press btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold cursor-pointer"
                   >
                     <Github className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                     Sign in to dive in
@@ -210,7 +352,6 @@ export function LivingTankHero({
 
         {/* Depth-stratified floating repo bubbles (Desktop & Tablet interactive tank) */}
         <div className="relative z-10 mx-auto mt-1 hidden h-[390px] max-w-[1320px] px-4 sm:block sm:px-6 lg:h-[430px] lg:px-8">
-
           {tankRepos.map((repo, idx) => {
             const slot = BUBBLE_SLOTS[idx];
             if (!slot) return null;
@@ -231,18 +372,18 @@ export function LivingTankHero({
                   height: `${slot.sizePx}px`,
                   animationDuration: `${slot.durationSec}s`,
                   animationDelay: `${slot.delaySec}s`,
-                  outline: isSelected ? "2px solid var(--accent-sun)" : "none",
+                  outline: isSelected ? "2.5px solid var(--ink-primary)" : "none",
                   outlineOffset: "4px",
                 }}
               >
-                {/* Hand-painted iridescent glass bubble */}
+                {/* Hand-painted Merge-Green / Hot-Pink glass bubble */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={slot.img}
                   alt=""
                   className="pointer-events-none h-full w-full object-contain"
                   style={{
-                    filter: "drop-shadow(0 6px 14px rgba(5, 18, 29, 0.45))",
+                    filter: "drop-shadow(0 6px 14px rgba(7, 16, 48, 0.5))",
                   }}
                 />
                 {/* Crisp repo label & velocity score inside bubble */}
@@ -251,16 +392,16 @@ export function LivingTankHero({
                     className="font-mono-num text-sm font-bold leading-none sm:text-base"
                     style={{
                       color: "var(--ink-on-accent)",
-                      textShadow: "0 1px 6px rgba(255, 255, 255, 0.85)",
+                      textShadow: "0 1px 6px rgba(255, 255, 255, 0.9)",
                     }}
                   >
                     {repo.velocityScore}
                   </span>
                   <span
-                    className="mt-1 max-w-full truncate text-[11px] font-semibold leading-tight"
+                    className="mt-1 max-w-full truncate text-[11px] font-bold leading-tight"
                     style={{
                       color: "var(--ink-on-accent)",
-                      textShadow: "0 1px 6px rgba(255, 255, 255, 0.9)",
+                      textShadow: "0 1px 6px rgba(255, 255, 255, 0.92)",
                     }}
                   >
                     {repo.name}
@@ -271,7 +412,7 @@ export function LivingTankHero({
           })}
         </div>
 
-        {/* Mobile bubble chips (< sm) so mobile users can tap every surfaced repo cleanly */}
+        {/* Mobile bubble chips (< sm) */}
         <div className="relative z-10 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:hidden">
           {tankRepos.slice(0, 8).map((repo, idx) => {
             const isSelected = idx === selectedIndex;
@@ -288,7 +429,7 @@ export function LivingTankHero({
                   color: isSelected
                     ? "var(--ink-on-accent)"
                     : "var(--ink-primary)",
-                  border: "1px solid var(--border-strong)",
+                  border: "1.5px solid var(--border-strong)",
                 }}
               >
                 <span className="font-mono-num">{repo.velocityScore}</span>
@@ -298,23 +439,20 @@ export function LivingTankHero({
           })}
         </div>
 
-        {/* Selected Repo Sea-Glass Inspector Dock at bottom of tank */}
+        {/* Selected Repo Glass Inspector Dock at bottom of tank */}
         {activeRepo && (
           <div className="relative z-20 mx-auto max-w-[1320px] px-4 pb-6 pt-4 sm:px-6 lg:px-8 lg:pb-8">
             <div className="glass-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-4">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className="font-mono-num rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                    className="font-mono-num rounded-full px-2.5 py-0.5 text-xs font-bold"
                     style={{
                       backgroundColor:
                         activeSlot.zone === "Sunlit Surface"
                           ? "var(--accent-sun)"
-                          : "var(--accent-cyan-soft)",
-                      color:
-                        activeSlot.zone === "Sunlit Surface"
-                          ? "var(--ink-on-accent)"
-                          : "var(--accent-cyan)",
+                          : "var(--accent-coral)",
+                      color: "var(--ink-on-accent)",
                     }}
                   >
                     {activeSlot.zone}
@@ -365,7 +503,7 @@ export function LivingTankHero({
                   </span>
                   <span>
                     Median{" "}
-                    <strong style={{ color: "var(--accent-cyan)" }}>
+                    <strong style={{ color: "var(--accent-violet-ink)" }}>
                       {formatMergeDuration(activeRepo.medianMergeHours)}
                     </strong>
                   </span>
@@ -382,7 +520,7 @@ export function LivingTankHero({
                   <>
                     <Link
                       href={`/repo/${activeRepo.owner}/${activeRepo.name}`}
-                      className="btn-press btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold sm:text-sm"
+                      className="btn-press btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold sm:text-sm"
                     >
                       Inspect repo
                     </Link>
@@ -403,7 +541,7 @@ export function LivingTankHero({
                     onClick={() =>
                       window.dispatchEvent(new CustomEvent("mergetank:open-auth"))
                     }
-                    className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold cursor-pointer sm:text-sm"
+                    className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-bold cursor-pointer sm:text-sm"
                   >
                     <Github className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                     Sign in to explore repo
