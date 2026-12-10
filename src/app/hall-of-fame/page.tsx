@@ -6,7 +6,6 @@ import {
   Award,
   Crown,
   GitPullRequest,
-  Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { AuthGate } from "@/components/AuthGate";
@@ -718,7 +717,7 @@ export default async function HallOfFamePage() {
                         className="inline-flex items-center gap-1 text-xs font-medium"
                         style={{ color: "var(--ink-muted)" }}
                       >
-                        <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <Award className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         Open founding seat
                       </span>
                       <p
@@ -745,7 +744,7 @@ export default async function HallOfFamePage() {
                       className="text-xs font-semibold hover:underline"
                       style={{ color: "var(--accent-violet-ink)" }}
                     >
-                      Claim →
+                      Claim seat
                     </Link>
                   </div>
                 </article>

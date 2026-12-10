@@ -247,9 +247,15 @@ export function ModerationQueue({
                     <p className="font-display text-base font-semibold">
                       {u.shortName} — {u.name}
                     </p>
-                    <p className="font-mono-num mt-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
-                      slug: {u.slug} · {u.country} · {u.domain} · orgs: {u.githubOrgs}
-                    </p>
+                    <div
+                      className="font-mono-num mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+                      style={{ color: "var(--ink-secondary)" }}
+                    >
+                      <span>slug: {u.slug}</span>
+                      <span>{u.country}</span>
+                      <span>{u.domain}</span>
+                      <span>orgs: {u.githubOrgs}</span>
+                    </div>
                     <p className="font-mono-num mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>
                       Requested by @{u.submittedBy}
                     </p>

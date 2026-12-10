@@ -57,16 +57,19 @@ export function InspectModal({ onClose }: InspectModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(11, 11, 13, 0.45)" }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="inspect-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
     >
+      <button
+        type="button"
+        aria-label="Close inspect dialog"
+        onClick={onClose}
+        className="fixed inset-0 cursor-default"
+        style={{ backgroundColor: "rgba(4, 14, 24, 0.62)" }}
+      />
       <div
-        className="modal-panel w-full max-w-md p-6"
+        className="modal-panel relative z-10 w-full max-w-md p-6"
         style={{
           backgroundColor: "var(--bg-surface)",
           borderRadius: "var(--radius-panel)",

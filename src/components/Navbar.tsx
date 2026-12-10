@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
   Compass,
-  Sparkles,
+  GitCompareArrows,
   GraduationCap,
   Flame,
   Github,
@@ -255,7 +255,7 @@ export function Navbar() {
                   : "var(--ink-muted)",
             }}
           >
-            <Sparkles className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <GitCompareArrows className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span>{user ? "Similar" : "Guide"}</span>
           </Link>
 

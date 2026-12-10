@@ -5,8 +5,8 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   GitBranch,
+  GitCompareArrows,
   Search,
-  Sparkles,
   Users,
 } from "lucide-react";
 import type { SimilarMatch } from "@/lib/similarity";
@@ -299,7 +299,7 @@ export function SimilarReposFinder({ userLogin }: { userLogin: string }) {
                 }}
                 aria-hidden="true"
               >
-                <Sparkles className="h-5 w-5" strokeWidth={1.75} />
+                <GitCompareArrows className="h-5 w-5" strokeWidth={1.75} />
               </span>
               <p
                 className="font-display mt-4 text-lg font-semibold"

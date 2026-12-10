@@ -3,10 +3,10 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Flame,
+  GitCompareArrows,
   GraduationCap,
   Layers,
   ShieldCheck,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -211,7 +211,7 @@ export default function HowItWorksPage() {
                 }}
                 aria-hidden="true"
               >
-                <Sparkles className="h-5 w-5" strokeWidth={1.75} />
+                <GitCompareArrows className="h-5 w-5" strokeWidth={1.75} />
               </span>
               <h2 className="font-display mt-4 text-xl font-semibold">
                 2. Find similar repos to yours

@@ -897,16 +897,19 @@ export function DirectoryExplorer({
       {mobileFiltersOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center md:hidden"
-          style={{ backgroundColor: "rgba(11, 11, 13, 0.48)" }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="mobile-filters-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setMobileFiltersOpen(false);
-          }}
         >
+          <button
+            type="button"
+            aria-label="Close filters sheet"
+            onClick={() => setMobileFiltersOpen(false)}
+            className="fixed inset-0 cursor-default"
+            style={{ backgroundColor: "rgba(4, 14, 24, 0.62)" }}
+          />
           <div
-            className="sheet-panel max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl p-6"
+            className="sheet-panel relative z-10 max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl p-6"
             style={{
               backgroundColor: "var(--bg-surface)",
               borderTop: "1px solid var(--border-strong)",

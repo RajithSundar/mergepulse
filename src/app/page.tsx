@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Compass, Flame, GraduationCap, Sparkles, Trophy } from "lucide-react";
+import { Compass, Flame, GitCompareArrows, GraduationCap, Trophy } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { LivingTankHero } from "@/components/LivingTankHero";
 import { DirectoryExplorer } from "@/components/DirectoryExplorer";
@@ -102,7 +102,7 @@ export default async function HomePage() {
                   }}
                   aria-hidden="true"
                 >
-                  <Sparkles className="h-4 w-4" strokeWidth={1.75} />
+                  <GitCompareArrows className="h-4 w-4" strokeWidth={1.75} />
                 </span>
                 <h3 className="font-display mt-3.5 text-base font-semibold">
                   Similar repo finder

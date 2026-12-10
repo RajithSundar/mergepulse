@@ -65,7 +65,7 @@ export function HeroSearch() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search repos, languages, or topics (e.g. rust, cli, react)"
-          className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base focus:outline-none sm:text-sm"
+          className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base sm:text-sm"
           style={{ color: "var(--ink-primary)" }}
         />
         <kbd

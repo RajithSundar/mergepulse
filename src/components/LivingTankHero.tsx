@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Compass, Github, Sparkles } from "lucide-react";
+import { ArrowUpRight, Compass, GitCompareArrows, Github } from "lucide-react";
 import type { RepoListItem } from "@/lib/queries";
 import { formatCompactNumber, formatMergeDuration } from "@/lib/metrics";
 import { trackRepoClick } from "@/lib/track-client";
@@ -173,7 +173,7 @@ export function LivingTankHero({
                     href="/similar"
                     className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
                   >
-                    <Sparkles className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                    <GitCompareArrows className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                     Find similar repos
                   </Link>
                   <Link
@@ -231,6 +231,8 @@ export function LivingTankHero({
                   height: `${slot.sizePx}px`,
                   animationDuration: `${slot.durationSec}s`,
                   animationDelay: `${slot.delaySec}s`,
+                  outline: isSelected ? "2px solid var(--accent-sun)" : "none",
+                  outlineOffset: "4px",
                 }}
               >
                 {/* Hand-painted iridescent glass bubble */}
@@ -238,11 +240,9 @@ export function LivingTankHero({
                 <img
                   src={slot.img}
                   alt=""
-                  className="pointer-events-none h-full w-full object-contain transition-transform duration-150 group-hover:scale-105"
+                  className="pointer-events-none h-full w-full object-contain"
                   style={{
-                    filter: isSelected
-                      ? "drop-shadow(0 0 18px rgba(245, 201, 107, 0.7))"
-                      : "drop-shadow(0 6px 14px rgba(5, 18, 29, 0.45))",
+                    filter: "drop-shadow(0 6px 14px rgba(5, 18, 29, 0.45))",
                   }}
                 />
                 {/* Crisp repo label & velocity score inside bubble */}

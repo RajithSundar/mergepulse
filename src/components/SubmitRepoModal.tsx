@@ -88,16 +88,19 @@ export function SubmitRepoModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
-      style={{ backgroundColor: "rgba(11, 11, 13, 0.48)" }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="flag-repo-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
     >
+      <button
+        type="button"
+        aria-label="Close flag repository dialog"
+        onClick={onClose}
+        className="fixed inset-0 cursor-default"
+        style={{ backgroundColor: "rgba(4, 14, 24, 0.62)" }}
+      />
       <div
-        className="sheet-panel sm:modal-panel max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl p-6 sm:rounded-2xl"
+        className="sheet-panel sm:modal-panel relative z-10 max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl p-6 sm:rounded-2xl"
         style={{
           backgroundColor: "var(--bg-surface)",
           border: "1px solid var(--border-strong)",
