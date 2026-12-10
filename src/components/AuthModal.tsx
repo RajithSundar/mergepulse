@@ -33,6 +33,8 @@ export function AuthModal({
       await fetch("/api/auth/logout", { method: "POST" });
       onAuthChange(null);
       onClose();
+      // Hard-refresh the tab so all server & client session state resets cleanly
+      window.location.href = "/";
     } finally {
       setLoading(false);
     }
@@ -49,15 +51,10 @@ export function AuthModal({
         type="button"
         aria-label="Close sign in dialog"
         onClick={onClose}
-        className="fixed inset-0 cursor-default"
-        style={{ backgroundColor: "rgba(4, 14, 24, 0.62)" }}
+        className="modal-backdrop fixed inset-0 cursor-default"
       />
       <div
-        className="sheet-panel sm:modal-panel relative z-10 w-full max-w-md rounded-t-2xl p-6 sm:rounded-2xl"
-        style={{
-          backgroundColor: "var(--bg-surface)",
-          border: "1px solid var(--border-strong)",
-        }}
+        className="sheet-panel sm:modal-panel surface-card relative z-10 w-full max-w-md p-6"
       >
         <div
           className="mx-auto mb-4 h-1 w-10 rounded-full sm:hidden"
@@ -77,7 +74,7 @@ export function AuthModal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="btn-press rounded-lg p-1.5 cursor-pointer"
+            className="btn-press hit-area-expand p-1.5 cursor-pointer"
             style={{ color: "var(--ink-secondary)" }}
           >
             <X className="h-4 w-4" strokeWidth={1.75} />

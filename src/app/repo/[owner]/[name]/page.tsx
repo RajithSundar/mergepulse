@@ -4,7 +4,9 @@ import { ArrowLeft, ArrowUpRight, GitPullRequest } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { AuthGate } from "@/components/AuthGate";
 import { TrackedRepoActions } from "@/components/TrackedRepoActions";
+import { BookmarkButton } from "@/components/BookmarkButton";
 import { getRepositoryDetail } from "@/lib/queries";
+import { listBookmarkedRepoIds } from "@/lib/bookmarks";
 import { getSession } from "@/lib/auth";
 import { formatCompactNumber, formatMergeDuration } from "@/lib/metrics";
 
@@ -44,7 +46,10 @@ export default async function RepoDetailPage({
   }
 
   const { owner, name } = await params;
-  const repo = await getRepositoryDetail(owner, name);
+  const [repo, bookmarkedIds] = await Promise.all([
+    getRepositoryDetail(owner, name),
+    listBookmarkedRepoIds(session.login),
+  ]);
   if (!repo) notFound();
 
   const maxDaily = Math.max(
@@ -130,11 +135,17 @@ export default async function RepoDetailPage({
             </div>
           </div>
 
-          <TrackedRepoActions
-            fullName={repo.fullName}
-            htmlUrl={repo.htmlUrl}
-            goodFirstIssueCount={repo.goodFirstIssueCount}
-          />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <BookmarkButton
+              repoId={repo.id}
+              initialSaved={bookmarkedIds.includes(repo.id)}
+            />
+            <TrackedRepoActions
+              fullName={repo.fullName}
+              htmlUrl={repo.htmlUrl}
+              goodFirstIssueCount={repo.goodFirstIssueCount}
+            />
+          </div>
         </div>
 
         {/* Hierarchical metric layout: lead Velocity Score + compact secondary stats */}

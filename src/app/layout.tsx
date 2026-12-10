@@ -9,8 +9,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0d2f8e" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d2f8e" },
+    { media: "(prefers-color-scheme: light)", color: "#102a78" },
+    { media: "(prefers-color-scheme: dark)", color: "#102a78" },
   ],
 };
 
@@ -36,7 +36,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap"
         />
       </head>
       <body className="min-h-screen antialiased">

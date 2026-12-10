@@ -1,65 +1,74 @@
-/* Hallmark · v2.0.0 · theme: custom (by request) · genre: editorial · posture: committed · hero: full-bleed · nav: edge-aligned · footer: minimal · signature: cobalt-risograph-living-tank */
-/* critique: electric cobalt blue continuous ocean canvas, hot pink and merge-green comic sticker accents inspired by the MergeTank octopus logo */
+/* Hallmark · v2.0.0 · theme: custom (by request) · genre: editorial · posture: committed · hero: full-bleed · nav: edge-aligned · footer: minimal · signature: 16bit-pixel-aquarium-9slice */
+/* critique: 20-color Bayer-dithered 16-bit underwater pixel-art system with Press Start 2P + Pixelify Sans, crisp nearest-neighbor scaling, and 9-slice UI frames */
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0d2f8e;
-  --bg-surface: #0a236b;
-  --bg-surface-glass: rgba(10, 35, 107, 0.82);
-  --bg-subtle: #153ba8;
-  --bg-inset: #081c57;
+  /* Unified 20-color 16-bit MergeTank Palette */
+  --ink-outline: #070c1c;
+  --bg-canvas: #102a78;
+  --bg-surface: #0b1942;
+  --bg-surface-glass: rgba(11, 25, 66, 0.9);
+  --bg-subtle: #1947b8;
+  --bg-inset: #081230;
 
-  --ink-primary: #f7f9fc;
+  --ink-primary: #f0f7ff;
   --ink-secondary: #c9dcff;
-  --ink-muted: #93b5f5;
-  --ink-on-accent: #0b1120;
+  --ink-muted: #8ed4ff;
+  --ink-on-accent: #070c1c;
 
-  --border-hairline: rgba(247, 249, 252, 0.18);
-  --border-strong: rgba(247, 249, 252, 0.36);
-  --shadow-card: rgba(7, 16, 48, 0.55);
-  --shadow-panel: rgba(7, 16, 48, 0.65);
+  --border-hairline: rgba(142, 212, 255, 0.28);
+  --border-strong: #4d9cf5;
+  --shadow-card: #070c1c;
+  --shadow-panel: #070c1c;
 
-  --accent-sun: #30c844;
-  --accent-sun-soft: rgba(48, 200, 68, 0.18);
-  --accent-cyan: #ff4f8b;
-  --accent-cyan-soft: rgba(255, 79, 139, 0.18);
+  --accent-sun: #28b83a;
+  --accent-sun-hi: #6bf072;
+  --accent-sun-soft: rgba(40, 184, 58, 0.22);
+  --accent-cyan: #4d9cf5;
+  --accent-cyan-soft: rgba(77, 156, 245, 0.22);
   --accent-coral: #ff4f8b;
-  --accent-coral-soft: rgba(255, 79, 139, 0.18);
+  --accent-coral-soft: rgba(255, 79, 139, 0.22);
+  --accent-gold: #f7d469;
 
   /* Semantic aliases for all MergeTank components */
-  --accent-lime: #30c844;
-  --accent-lime-soft: rgba(48, 200, 68, 0.2);
+  --accent-lime: #28b83a;
+  --accent-lime-soft: rgba(40, 184, 58, 0.22);
   --accent-violet: #ff4f8b;
-  --accent-violet-soft: rgba(255, 79, 139, 0.18);
-  --accent-violet-ink: #ff8fb6;
+  --accent-violet-soft: rgba(255, 79, 139, 0.22);
+  --accent-violet-ink: #ff9fc0;
 
-  --semantic-good: #4ade80;
-  --semantic-good-bg: rgba(74, 222, 128, 0.18);
-  --semantic-warn: #fde047;
-  --semantic-warn-bg: rgba(253, 224, 71, 0.18);
-  --semantic-bad: #fb7185;
-  --semantic-bad-bg: rgba(251, 113, 133, 0.18);
+  --semantic-good: #6bf072;
+  --semantic-good-bg: rgba(40, 184, 58, 0.22);
+  --semantic-warn: #f7d469;
+  --semantic-warn-bg: rgba(247, 212, 105, 0.2);
+  --semantic-bad: #ff9fc0;
+  --semantic-bad-bg: rgba(217, 50, 110, 0.26);
 
-  --heat-0: #11308a;
-  --heat-1: #166534;
-  --heat-2: #1fa338;
-  --heat-3: #30c844;
-  --heat-4: #5ef06f;
+  --heat-0: #102a78;
+  --heat-1: #146b28;
+  --heat-2: #1f9230;
+  --heat-3: #28b83a;
+  --heat-4: #6bf072;
 
-  --radius-control: 10px;
-  --radius-card: 16px;
-  --radius-panel: 20px;
-  --radius-pill: 9999px;
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --radius-panel: 0px;
+  --radius-pill: 0px;
 
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 120ms;
   --duration-fast: 150ms;
   --duration-base: 220ms;
-  --duration-sheet: 280ms;
+  --duration-exit: 160ms;
+  --duration-sheet: 260ms;
+  --scrim-backdrop: rgba(7, 12, 28, 0.72);
+  --ring-confirm: rgba(107, 240, 114, 0.55);
 
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-pixel-head: "Press Start 2P", monospace;
+  --font-display: "Pixelify Sans", system-ui, sans-serif;
+  --font-body: "Pixelify Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -73,16 +82,22 @@ html,
 body {
   overflow-x: clip;
   background-color: var(--bg-canvas);
-  background-image: url("/tank/backdrop-deep-scroll.jpg");
-  background-repeat: repeat-y;
-  background-size: 100% auto;
-  background-position: top center;
+  background-image: url("/pixel-assets/tile-deep-water.png");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  image-rendering: pixelated;
   color: var(--ink-primary);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Enforce crisp nearest-neighbor integer scaling on all pixel sprites & canvases */
+img,
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 button,
@@ -106,6 +121,13 @@ button,
   }
 }
 
+.font-pixel-head {
+  font-family: var(--font-pixel-head);
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
 .font-display {
   font-family: var(--font-display);
   overflow-wrap: break-word;
@@ -122,106 +144,309 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--accent-sun);
+  outline: 3px solid var(--accent-gold);
   outline-offset: 2px;
 }
 
-/* Tactile press feedback */
+/* Tactile 16-bit pixel press feedback */
 .btn-press {
   transition-property: transform, background-color, border-color, color;
   transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-out);
+  transition-timing-function: steps(2, end);
 }
 
 .btn-press:active {
-  transform: scale(0.97);
+  transform: translateY(2px);
 }
 
+/* 9-slice beveled Hot Pink 16-bit button */
 .btn-primary {
   background-color: var(--accent-coral);
   color: var(--ink-on-accent);
-  border: 1.5px solid var(--ink-on-accent);
-  border-radius: var(--radius-pill);
+  border: 4px solid var(--ink-outline);
+  border-image: url("/pixel-assets/frame-btn-pink.png") 8 fill stretch;
+  border-image-width: 10px;
+  border-radius: 0;
   font-weight: 700;
-  box-shadow: 2px 2px 0 var(--ink-on-accent);
+  box-shadow: 4px 4px 0 var(--ink-outline);
 }
 
 .btn-secondary {
-  background-color: var(--bg-surface-glass);
+  background-color: var(--bg-surface);
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-strong);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--ink-outline);
 }
 
+/* Custom 9-slice dark-cobalt pixel panel */
 .surface-card {
-  background-color: var(--bg-surface-glass);
+  background-color: var(--bg-surface);
   color: var(--ink-primary);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1.5px solid var(--border-hairline);
-  border-radius: var(--radius-card);
-  box-shadow: 3px 3px 0 var(--shadow-card);
-  transition-property: border-color, transform;
+  border: 4px solid var(--ink-outline);
+  border-image: url("/pixel-assets/frame-panel.png") 8 fill stretch;
+  border-image-width: 12px;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--ink-outline);
+  transition-property: transform, border-color;
   transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-out);
+  transition-timing-function: steps(2, end);
+}
+
+.pixel-panel-pink {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 4px solid var(--ink-outline);
+  border-image: url("/pixel-assets/frame-panel-pink.png") 8 fill stretch;
+  border-image-width: 12px;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--ink-outline);
 }
 
 .glass-panel {
   background-color: var(--bg-surface-glass);
   color: var(--ink-primary);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-panel);
-  box-shadow: 4px 4px 0 var(--shadow-panel);
+  border: 4px solid var(--ink-outline);
+  border-image: url("/pixel-assets/frame-panel.png") 8 fill stretch;
+  border-image-width: 12px;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--ink-outline);
 }
 
 .control-input {
   background-color: var(--bg-inset);
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-control);
+  border: 2px solid var(--border-strong);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 var(--ink-outline);
   transition-property: border-color, background-color;
   transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-out);
+  transition-timing-function: steps(2, end);
 }
 
 .control-input::placeholder {
   color: var(--ink-muted);
 }
 
-/* Hover refinements gated for fine pointer devices only */
+/* Tactile pixel-offset hover states for fine pointers only */
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
+    transform: translateY(-2px);
+    border-image: url("/pixel-assets/frame-btn-green.png") 8 fill stretch;
+    border-image-width: 10px;
     background-color: var(--accent-sun);
     color: var(--ink-on-accent);
   }
 
   .btn-secondary:hover {
+    transform: translateY(-2px);
     background-color: var(--bg-subtle);
-    border-color: var(--accent-sun);
+    border-color: var(--accent-sun-hi);
   }
 
   .surface-card-interactive:hover {
-    border-color: var(--accent-coral);
+    transform: translateY(-2px);
+    border-image: url("/pixel-assets/frame-panel-pink.png") 8 fill stretch;
+    border-image-width: 12px;
   }
 }
 
-/* Modal enter transition using @starting-style (no scale(0)) */
+/* Modal enter transition (start from scale 0.97 + opacity 0, never scale 0) */
+.modal-backdrop {
+  background-color: var(--scrim-backdrop);
+  opacity: 1;
+  transition-property: opacity;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
 .modal-panel {
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: translateY(0) scale(1);
   transition-property: opacity, transform;
   transition-duration: var(--duration-base);
   transition-timing-function: var(--ease-out);
 
   @starting-style {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: translateY(8px) scale(0.97);
   }
 }
 
-/* Native-feeling mobile bottom sheet */
+/* Follow-through settle for secondary icons/badges inside moving containers */
+.follow-through {
+  opacity: 1;
+  transform: translateY(0);
+  transition-property: opacity, transform;
+  transition-duration: var(--duration-base);
+  transition-delay: 30ms;
+  transition-timing-function: var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Fitts's Law: expand small tap/click targets to 44x44px without growing the visual */
+.hit-area-expand {
+  position: relative;
+}
+.hit-area-expand::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Icon crossfade with 2px blur + scale 0.35 -> 1 (Reel 2 #3 & charles-ux-animation) */
+.icon-morph-stack {
+  display: inline-grid;
+  place-items: center;
+}
+.icon-morph-stack > * {
+  grid-area: 1 / 1;
+  transition-property: opacity, transform, filter;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+.icon-morph-stack > .icon-morph-in {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+.icon-morph-stack > .icon-morph-out {
+  opacity: 0.001;
+  transform: scale(0.35);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+/* Pulse-to-confirm success + secondary ring flourish (Reel 1 #8 & Reel 2 #1) */
+@keyframes confirm-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes confirm-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+.confirm-pulse {
+  position: relative;
+  animation: confirm-pulse 260ms var(--ease-out) 1;
+}
+.confirm-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--accent-sun-hi);
+  pointer-events: none;
+  animation: confirm-ring 340ms var(--ease-out) forwards;
+}
+
+/* Exaggerated error shake (Reel 1 #10 & charles-ux-animation: 360ms) */
+@keyframes error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-10px);
+  }
+  32% {
+    transform: translateX(10px);
+  }
+  48% {
+    transform: translateX(-6px);
+  }
+  64% {
+    transform: translateX(6px);
+  }
+  80% {
+    transform: translateX(-3px);
+  }
+}
+.animate-error-shake {
+  animation: error-shake 360ms var(--ease-out) 1;
+}
+
+/* Squash-and-stretch pop for physical pixel orbs on select (Reel 1 #1) */
+@keyframes orb-squash-pop {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.09, 0.91);
+  }
+  65% {
+    transform: scale(0.96, 1.05);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.orb-squash-pop {
+  animation: orb-squash-pop 240ms var(--ease-out) 1;
+}
+
+/* Mask wipe reveal for Inspector Dock content swaps (Reel 2 #5) */
+@keyframes mask-wipe-in {
+  0% {
+    opacity: 0.2;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+.mask-wipe-in {
+  animation: mask-wipe-in 210ms var(--ease-out) 1;
+}
+
+/* Solid 3D perspective card hover (Reel 1 #11) */
+@media (hover: hover) and (pointer: fine) {
+  .card-3d-stage {
+    perspective: 800px;
+  }
+  .card-3d-tilt {
+    transform-style: preserve-3d;
+    transition-property: transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+  .card-3d-stage:hover .card-3d-tilt {
+    transform: translateY(-3px) rotateX(2deg) rotateY(-1.5deg);
+  }
+}
+
+/* Frequency of use: high-frequency directory rows switch instantly with zero lag */
+.row-instant {
+  transition: none;
+}
+
+/* Mobile bottom sheet */
 .sheet-panel {
   opacity: 1;
   transform: translateY(0);
@@ -229,7 +454,7 @@ select:focus-visible {
   padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   transition-property: transform, opacity;
   transition-duration: var(--duration-sheet);
-  transition-timing-function: var(--ease-drawer);
+  transition-timing-function: steps(6, end);
 
   @starting-style {
     opacity: 0.92;
@@ -247,20 +472,28 @@ select:focus-visible {
   }
 }
 
-/* Living MergeTank buoyant bubble motion (GPU-composited transform only) */
-@keyframes tank-bob {
-  0%,
-  100% {
+/* Frame-snapped 16-bit pixel bobbing */
+@keyframes pixel-bob {
+  0% {
     transform: translate3d(0, 0, 0);
   }
+  25% {
+    transform: translate3d(0, -4px, 0);
+  }
   50% {
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -8px, 0);
+  }
+  75% {
+    transform: translate3d(0, -4px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .tank-bubble-bob {
-  animation-name: tank-bob;
-  animation-timing-function: ease-in-out;
+  animation-name: pixel-bob;
+  animation-timing-function: steps(4, end);
   animation-iteration-count: infinite;
 }
 

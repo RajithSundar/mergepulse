@@ -270,6 +270,21 @@ export const hallOfFame = sqliteTable("hall_of_fame", {
   claimedAt: integer("claimed_at").notNull(),
 });
 
+export const userBookmarks = sqliteTable(
+  "user_bookmarks",
+  {
+    login: text("login").notNull(),
+    repoId: text("repo_id")
+      .notNull()
+      .references(() => repositories.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.login, table.repoId] }),
+    index("idx_bookmarks_login").on(table.login),
+  ]
+);
+
 export type RepositoryRow = typeof repositories.$inferSelect;
 export type RepoDailyRow = typeof repoDailyActivity.$inferSelect;
 export type RepoPrSampleRow = typeof repoPrSamples.$inferSelect;

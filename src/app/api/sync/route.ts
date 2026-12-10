@@ -15,6 +15,7 @@ import {
   extractUniversitySlugFromTopics,
   isTrustedCampusOrg,
 } from "@/lib/university-matching";
+import { syncUniversityOrgsBatch } from "@/lib/university-sync";
 
 export const maxDuration = 60;
 
@@ -334,11 +335,24 @@ export async function POST(req: NextRequest) {
     // Scan `topic:mergetank` repos (trusted orgs auto-approve; others enter moderation queue)
     const topicScan = await scanMergeTankTaggedRepos(token);
 
+    // Sync active repos from known university GitHub organizations (prioritizing universities with 0 repos)
+    const uniSync = await syncUniversityOrgsBatch(token, {
+      maxUniversities: 8,
+      maxReposTotal: 16,
+      maxReposPerUni: 3,
+    });
+    if (uniSync.rateLimitRemaining !== null) {
+      rateLimitRemaining = uniSync.rateLimitRemaining;
+    }
+
+    const totalEnriched =
+      enrichedCount + topicScan.autoApproved + uniSync.reposSynced;
+
     await db
       .update(syncRuns)
       .set({
         status: "success",
-        itemsProcessed: enrichedCount + topicScan.autoApproved,
+        itemsProcessed: totalEnriched,
         rateLimitRemaining,
         finishedAt: Date.now(),
       })
@@ -347,7 +361,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       source: discoverySource,
-      enriched: enrichedCount + topicScan.autoApproved,
+      enriched: totalEnriched,
+      universityReposSynced: uniSync.reposSynced,
+      universitiesScanned: uniSync.universitiesScanned,
       queuedForModeration: topicScan.queuedForModeration,
       rateLimitRemaining,
     });

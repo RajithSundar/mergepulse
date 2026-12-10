@@ -57,7 +57,7 @@ export async function POST(
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
-          "User-Agent": "MergePulse/0.1",
+          "User-Agent": "MergeTank/0.1",
         },
         body: JSON.stringify({ query: gql }),
       });

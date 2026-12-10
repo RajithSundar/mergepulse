@@ -2,18 +2,45 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { X, Loader2 } from "lucide-react";
+import { X, Loader2, Check } from "lucide-react";
 
 interface InspectModalProps {
   onClose: () => void;
+}
+
+/** Postel's Law: accept messy GitHub URLs, SSH paths, or spaced slugs and output clean owner/name */
+function normalizeRepoInput(raw: string): string {
+  let s = raw.trim();
+  if (!s) return "";
+  s = s.replace(/^git@github\.com:/i, "");
+  s = s.replace(/^https?:\/\/(www\.)?github\.com\//i, "");
+  s = s.replace(/^github\.com\//i, "");
+  s = s.replace(/\.git$/i, "");
+  s = s.replace(/^@/, "");
+  const parts = s
+    .split("/")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]}/${parts[1]}`;
+  }
+  return s;
 }
 
 export function InspectModal({ onClose }: InspectModalProps) {
   const router = useRouter();
   const [repoInput, setRepoInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const normalizedSlug = normalizeRepoInput(repoInput);
+  const showNormalizedHint =
+    Boolean(normalizedSlug) &&
+    normalizedSlug !== repoInput.trim() &&
+    normalizedSlug.includes("/");
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -24,9 +51,20 @@ export function InspectModal({ onClose }: InspectModalProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
+  function triggerError(message: string) {
+    setError(message);
+    setShakeKey((k) => k + 1);
+    inputRef.current?.focus();
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!repoInput.trim() || loading) return;
+    const target = normalizedSlug || repoInput.trim();
+    if (!target || loading) return;
+    if (!target.includes("/")) {
+      triggerError("Enter an owner/repo slug or paste any GitHub repository URL.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -34,7 +72,7 @@ export function InspectModal({ onClose }: InspectModalProps) {
       const res = await fetch("/api/repos/inspect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ repo: repoInput.trim() }),
+        body: JSON.stringify({ repo: target }),
       });
       const data = (await res.json()) as {
         owner?: string;
@@ -42,14 +80,17 @@ export function InspectModal({ onClose }: InspectModalProps) {
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? "Unable to inspect repository");
+        triggerError(data.error ?? "Unable to inspect repository");
         setLoading(false);
         return;
       }
-      onClose();
-      router.push(`/repo/${data.owner}/${data.name}`);
+      setSucceeded(true);
+      setTimeout(() => {
+        onClose();
+        router.push(`/repo/${data.owner}/${data.name}`);
+      }, 240);
     } catch {
-      setError("Network error while inspecting repository");
+      triggerError("Network error while inspecting repository");
       setLoading(false);
     }
   }
@@ -65,16 +106,10 @@ export function InspectModal({ onClose }: InspectModalProps) {
         type="button"
         aria-label="Close inspect dialog"
         onClick={onClose}
-        className="fixed inset-0 cursor-default"
-        style={{ backgroundColor: "rgba(4, 14, 24, 0.62)" }}
+        className="modal-backdrop fixed inset-0 cursor-default"
       />
       <div
-        className="modal-panel relative z-10 w-full max-w-md p-6"
-        style={{
-          backgroundColor: "var(--bg-surface)",
-          borderRadius: "var(--radius-panel)",
-          border: "1px solid var(--border-strong)",
-        }}
+        className="modal-panel surface-card relative z-10 w-full max-w-md p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <h2
@@ -88,7 +123,7 @@ export function InspectModal({ onClose }: InspectModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="btn-press rounded-lg p-1.5 cursor-pointer"
+            className="btn-press hit-area-expand p-1.5 cursor-pointer"
             style={{ color: "var(--ink-secondary)" }}
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
@@ -103,7 +138,7 @@ export function InspectModal({ onClose }: InspectModalProps) {
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div>
+          <div key={shakeKey} className={error ? "animate-error-shake" : ""}>
             <label
               htmlFor="inspect-repo-input"
               className="mb-1.5 block text-sm font-medium"
@@ -116,20 +151,32 @@ export function InspectModal({ onClose }: InspectModalProps) {
               id="inspect-repo-input"
               type="text"
               value={repoInput}
-              onChange={(e) => setRepoInput(e.target.value)}
-              placeholder="astral-sh/ruff"
+              onChange={(e) => {
+                setRepoInput(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="astral-sh/ruff or paste any GitHub URL"
               className="control-input w-full px-3.5 py-2.5 text-sm font-mono-num"
-              disabled={loading}
+              disabled={loading || succeeded}
             />
+            {showNormalizedHint && (
+              <p
+                className="mt-1.5 text-xs font-mono-num"
+                style={{ color: "var(--semantic-good)" }}
+              >
+                Parsed as {normalizedSlug}
+              </p>
+            )}
           </div>
 
           {error && (
             <p
               role="alert"
-              className="rounded-lg px-3 py-2 text-sm"
+              className="px-3 py-2 text-sm"
               style={{
                 backgroundColor: "var(--semantic-bad-bg)",
                 color: "var(--semantic-bad)",
+                border: "2px solid var(--accent-coral)",
               }}
             >
               {error}
@@ -146,11 +193,22 @@ export function InspectModal({ onClose }: InspectModalProps) {
             </button>
             <button
               type="submit"
-              disabled={loading || !repoInput.trim()}
-              className="btn-press btn-primary inline-flex items-center gap-2 px-5 py-2 text-sm font-medium cursor-pointer disabled:opacity-50"
+              disabled={loading || succeeded || !repoInput.trim()}
+              className={`btn-press btn-primary inline-flex items-center gap-2 px-5 py-2 text-sm font-medium cursor-pointer disabled:opacity-50 ${succeeded ? "confirm-pulse" : ""}`}
             >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />}
-              {loading ? "Scoring" : "Analyze repo"}
+              <span className="icon-morph-stack h-4 w-4" aria-hidden="true">
+                <Loader2
+                  className={`h-4 w-4 animate-spin ${loading && !succeeded ? "icon-morph-in" : "icon-morph-out"}`}
+                  strokeWidth={1.75}
+                />
+                <Check
+                  className={`h-4 w-4 ${succeeded ? "icon-morph-in" : "icon-morph-out"}`}
+                  strokeWidth={2.5}
+                />
+              </span>
+              <span>
+                {succeeded ? "Scored" : loading ? "Scoring…" : "Analyze repo"}
+              </span>
             </button>
           </div>
         </form>
