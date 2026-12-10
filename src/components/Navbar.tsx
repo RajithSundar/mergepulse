@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Compass, Search, GraduationCap, Flame, Github } from "lucide-react";
+import {
+  Compass,
+  Sparkles,
+  GraduationCap,
+  Flame,
+  Github,
+} from "lucide-react";
 import type { PublicUser } from "@/lib/auth";
 import { InspectModal } from "./InspectModal";
 import { AuthModal } from "./AuthModal";
@@ -48,32 +54,34 @@ export function Navbar() {
       <header
         className="sticky top-0 z-30 w-full border-b"
         style={{
-          backgroundColor: "var(--bg-canvas)",
+          backgroundColor: "rgba(7, 26, 41, 0.84)",
+          backdropFilter: "blur(14px)",
+          WebkitBackdropFilter: "blur(14px)",
           borderColor: "var(--border-hairline)",
         }}
       >
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-7">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-base font-semibold tracking-tight"
               style={{ color: "var(--ink-primary)" }}
             >
               <span
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full"
                 style={{
-                  backgroundColor: "var(--accent-lime)",
-                  border: "1.5px solid var(--ink-primary)",
+                  backgroundColor: "var(--accent-sun)",
+                  border: "1.5px solid var(--ink-on-accent)",
                 }}
                 aria-hidden="true"
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <circle cx="4" cy="4" r="2" fill="var(--ink-primary)" />
-                  <circle cx="12" cy="12" r="2" fill="var(--ink-primary)" />
-                  <circle cx="12" cy="4" r="2" fill="var(--ink-primary)" />
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <circle cx="4" cy="4" r="2" fill="var(--ink-on-accent)" />
+                  <circle cx="12" cy="12" r="2" fill="var(--ink-on-accent)" />
+                  <circle cx="12" cy="4" r="2" fill="var(--ink-on-accent)" />
                   <path
                     d="M4 6v4a2 2 0 0 0 2 2h4M12 6v4"
-                    stroke="var(--ink-primary)"
+                    stroke="var(--ink-on-accent)"
                     strokeWidth="1.75"
                     strokeLinecap="round"
                   />
@@ -84,62 +92,86 @@ export function Navbar() {
               </span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+            <nav aria-label="Primary" className="hidden items-center gap-5 md:flex">
               <Link
-                href="/#directory"
-                className="text-sm font-medium transition-colors duration-150"
-                style={{ color: "var(--ink-secondary)" }}
-              >
-                Directory
-              </Link>
-              <Link
-                href="/universities"
+                href="/how-it-works"
                 className="text-sm font-medium transition-colors duration-150"
                 style={{
-                  color: pathname.startsWith("/universities")
-                    ? "var(--ink-primary)"
+                  color: pathname.startsWith("/how-it-works")
+                    ? "var(--accent-sun)"
                     : "var(--ink-secondary)",
                 }}
               >
-                Universities
+                How it works
               </Link>
-              <Link
-                href="/activity"
-                className="text-sm font-medium transition-colors duration-150"
-                style={{
-                  color: pathname.startsWith("/activity")
-                    ? "var(--ink-primary)"
-                    : "var(--ink-secondary)",
-                }}
-              >
-                Activity
-              </Link>
-              <Link
-                href="/hall-of-fame"
-                className="text-sm font-medium transition-colors duration-150"
-                style={{
-                  color: pathname.startsWith("/hall-of-fame")
-                    ? "var(--ink-primary)"
-                    : "var(--ink-secondary)",
-                }}
-              >
-                Hall of Fame
-              </Link>
-              <Link
-                href="/methodology"
-                className="text-sm font-medium transition-colors duration-150"
-                style={{ color: "var(--ink-secondary)" }}
-              >
-                Methodology
-              </Link>
+              {user && (
+                <>
+                  <Link
+                    href="/#directory"
+                    className="text-sm font-medium transition-colors duration-150"
+                    style={{
+                      color:
+                        pathname === "/"
+                          ? "var(--ink-primary)"
+                          : "var(--ink-secondary)",
+                    }}
+                  >
+                    Tank Index
+                  </Link>
+                  <Link
+                    href="/similar"
+                    className="text-sm font-medium transition-colors duration-150"
+                    style={{
+                      color: pathname.startsWith("/similar")
+                        ? "var(--accent-cyan)"
+                        : "var(--ink-secondary)",
+                    }}
+                  >
+                    Similar Repos
+                  </Link>
+                  <Link
+                    href="/universities"
+                    className="text-sm font-medium transition-colors duration-150"
+                    style={{
+                      color: pathname.startsWith("/universities")
+                        ? "var(--accent-cyan)"
+                        : "var(--ink-secondary)",
+                    }}
+                  >
+                    Universities
+                  </Link>
+                  <Link
+                    href="/activity"
+                    className="text-sm font-medium transition-colors duration-150"
+                    style={{
+                      color: pathname.startsWith("/activity")
+                        ? "var(--accent-cyan)"
+                        : "var(--ink-secondary)",
+                    }}
+                  >
+                    Activity
+                  </Link>
+                  <Link
+                    href="/hall-of-fame"
+                    className="text-sm font-medium transition-colors duration-150"
+                    style={{
+                      color: pathname.startsWith("/hall-of-fame")
+                        ? "var(--accent-sun)"
+                        : "var(--ink-secondary)",
+                    }}
+                  >
+                    Hall of Fame
+                  </Link>
+                </>
+              )}
               {isAdmin && (
                 <Link
                   href="/admin/moderation"
                   className="text-sm font-medium transition-colors duration-150"
                   style={{
                     color: pathname.startsWith("/admin")
-                      ? "var(--ink-primary)"
-                      : "var(--accent-violet-ink)",
+                      ? "var(--accent-sun)"
+                      : "var(--accent-coral)",
                   }}
                 >
                   Moderation
@@ -149,18 +181,20 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setInspectOpen(true)}
-              className="btn-press btn-secondary hidden px-4 py-2 text-sm font-medium cursor-pointer sm:inline-flex"
-            >
-              Inspect repo
-            </button>
+            {user && (
+              <button
+                type="button"
+                onClick={() => setInspectOpen(true)}
+                className="btn-press btn-secondary hidden px-4 py-2 text-sm font-medium cursor-pointer sm:inline-flex"
+              >
+                Inspect repo
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
-              className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm font-medium cursor-pointer"
+              className="btn-press btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer"
             >
               {user ? (
                 <>
@@ -178,7 +212,7 @@ export function Navbar() {
                 </>
               ) : (
                 <>
-                  <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Github className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                   <span>Sign in</span>
                 </>
               )}
@@ -192,20 +226,37 @@ export function Navbar() {
         aria-label="Mobile navigation"
         className="mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t md:hidden"
         style={{
-          backgroundColor: "var(--bg-surface)",
+          backgroundColor: "rgba(7, 26, 41, 0.94)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
           borderColor: "var(--border-hairline)",
         }}
       >
         <div className="grid grid-cols-5">
           <Link
-            href="/#directory"
+            href="/"
             className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
             style={{
-              color: pathname === "/" ? "var(--ink-primary)" : "var(--ink-muted)",
+              color: pathname === "/" ? "var(--accent-sun)" : "var(--ink-muted)",
             }}
           >
             <Compass className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Explore</span>
+            <span>Tank</span>
+          </Link>
+
+          <Link
+            href={user ? "/similar" : "/how-it-works"}
+            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
+            style={{
+              color:
+                pathname.startsWith("/similar") ||
+                pathname.startsWith("/how-it-works")
+                  ? "var(--accent-cyan)"
+                  : "var(--ink-muted)",
+            }}
+          >
+            <Sparkles className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>{user ? "Similar" : "Guide"}</span>
           </Link>
 
           <Link
@@ -213,7 +264,7 @@ export function Navbar() {
             className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
             style={{
               color: pathname.startsWith("/universities")
-                ? "var(--ink-primary)"
+                ? "var(--accent-cyan)"
                 : "var(--ink-muted)",
             }}
           >
@@ -226,7 +277,7 @@ export function Navbar() {
             className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
             style={{
               color: pathname.startsWith("/activity")
-                ? "var(--ink-primary)"
+                ? "var(--accent-cyan)"
                 : "var(--ink-muted)",
             }}
           >
@@ -236,25 +287,15 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => setInspectOpen(true)}
-            className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium cursor-pointer"
-            style={{ color: "var(--ink-secondary)" }}
-          >
-            <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Inspect</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setAuthOpen(true)}
             className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium cursor-pointer"
             style={{
-              color: user ? "var(--accent-violet-ink)" : "var(--ink-secondary)",
+              color: user ? "var(--accent-sun)" : "var(--ink-secondary)",
             }}
           >
             <Github className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span className="max-w-[58px] truncate">
-              {user ? user.login : "GitHub"}
+              {user ? user.login : "Sign in"}
             </span>
           </button>
         </div>

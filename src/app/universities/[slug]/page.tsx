@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { AuthGate } from "@/components/AuthGate";
 import { Sparkline } from "@/components/Sparkline";
 import { UniversityHubActions } from "@/components/UniversityHubActions";
 import { getUniversityDetail } from "@/lib/universities";
+import { getSession } from "@/lib/auth";
 import {
   formatCompactNumber,
   formatMergeDuration,
@@ -18,6 +20,21 @@ export default async function UniversityDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const session = await getSession();
+  if (!session) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="mobile-safe-main flex-1">
+          <AuthGate
+            title="Sign in to explore this campus hub"
+            description="Connect your GitHub account (read-only) to browse active student-maintained repositories and sync live campus PR velocity."
+          />
+        </main>
+      </div>
+    );
+  }
+
   const { slug } = await params;
   const data = await getUniversityDetail(slug);
   if (!data) notFound();

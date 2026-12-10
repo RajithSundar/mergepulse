@@ -218,8 +218,8 @@ export function ActivityDashboard({
             <div
               className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-4"
               style={{
-                backgroundColor: "var(--accent-lime)",
-                border: "1.5px solid var(--ink-primary)",
+                backgroundColor: "var(--accent-sun)",
+                border: "1.5px solid var(--ink-on-accent)",
                 borderRadius: "var(--radius-card)",
               }}
             >
@@ -231,12 +231,12 @@ export function ActivityDashboard({
                       src={me.avatarUrl}
                       alt=""
                       className="h-7 w-7 rounded-full border"
-                      style={{ borderColor: "var(--ink-primary)" }}
+                      style={{ borderColor: "var(--ink-on-accent)" }}
                     />
                   )}
                   <span
                     className="font-mono-num truncate text-sm font-semibold"
-                    style={{ color: "var(--ink-primary)" }}
+                    style={{ color: "var(--ink-on-accent)" }}
                   >
                     @{me.login}
                   </span>
@@ -244,8 +244,8 @@ export function ActivityDashboard({
                 <span
                   className="font-mono-num shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium"
                   style={{
-                    backgroundColor: "var(--ink-primary)",
-                    color: "var(--bg-surface)",
+                    backgroundColor: "var(--ink-on-accent)",
+                    color: "var(--accent-sun)",
                   }}
                 >
                   Activity score
@@ -255,21 +255,21 @@ export function ActivityDashboard({
               <div className="mt-4 flex items-baseline gap-2">
                 <span
                   className="font-display font-mono-num text-5xl font-semibold tracking-tight"
-                  style={{ color: "var(--ink-primary)" }}
+                  style={{ color: "var(--ink-on-accent)" }}
                 >
                   {me.summary.activityScore}
                 </span>
                 <span
-                  className="text-sm font-medium"
-                  style={{ color: "var(--ink-secondary)" }}
+                  className="text-sm font-medium opacity-80"
+                  style={{ color: "var(--ink-on-accent)" }}
                 >
                   pts
                 </span>
               </div>
 
               <p
-                className="mt-3 text-xs leading-relaxed"
-                style={{ color: "var(--ink-primary)" }}
+                className="mt-3 text-xs font-medium leading-relaxed opacity-85"
+                style={{ color: "var(--ink-on-accent)" }}
               >
                 {me.lastSyncedAt
                   ? `Last synced ${formatRelativeTime(me.lastSyncedAt)}`
@@ -721,13 +721,13 @@ export function ActivityDashboard({
                         style={{
                           backgroundColor:
                             rank <= 3
-                              ? "var(--accent-lime)"
+                              ? "var(--accent-sun)"
                               : "var(--bg-subtle)",
-                          color: "var(--ink-primary)",
-                          border:
+                          color:
                             rank <= 3
-                              ? "1px solid var(--ink-primary)"
-                              : "1px solid var(--border-hairline)",
+                              ? "var(--ink-on-accent)"
+                              : "var(--ink-primary)",
+                          border: "1px solid var(--border-hairline)",
                         }}
                       >
                         {row.activityScore}

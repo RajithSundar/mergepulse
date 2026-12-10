@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, GitPullRequest } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { AuthGate } from "@/components/AuthGate";
 import { TrackedRepoActions } from "@/components/TrackedRepoActions";
 import { getRepositoryDetail } from "@/lib/queries";
+import { getSession } from "@/lib/auth";
 import { formatCompactNumber, formatMergeDuration } from "@/lib/metrics";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +28,21 @@ export default async function RepoDetailPage({
 }: {
   params: Promise<{ owner: string; name: string }>;
 }) {
+  const session = await getSession();
+  if (!session) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="mobile-safe-main flex-1">
+          <AuthGate
+            title="Sign in to inspect repository velocity"
+            description="Connect with GitHub (read-only) to inspect 30-day PR merge cadences, external acceptance rates, recent merged PRs, and good first issues."
+          />
+        </main>
+      </div>
+    );
+  }
+
   const { owner, name } = await params;
   const repo = await getRepositoryDetail(owner, name);
   if (!repo) notFound();
@@ -125,26 +142,26 @@ export default async function RepoDetailPage({
           <div
             className="p-6 lg:col-span-4"
             style={{
-              backgroundColor: "var(--accent-lime)",
-              border: "1.5px solid var(--ink-primary)",
+              backgroundColor: "var(--accent-sun)",
+              border: "1.5px solid var(--ink-on-accent)",
               borderRadius: "var(--radius-card)",
             }}
           >
-            <p className="text-sm font-medium" style={{ color: "var(--ink-primary)" }}>
+            <p className="text-sm font-semibold" style={{ color: "var(--ink-on-accent)" }}>
               Velocity score
             </p>
             <div className="mt-2 flex items-baseline gap-2">
               <span
                 className="font-display font-mono-num text-5xl font-semibold tracking-tight"
-                style={{ color: "var(--ink-primary)" }}
+                style={{ color: "var(--ink-on-accent)" }}
               >
                 {repo.velocityScore}
               </span>
-              <span className="font-mono-num text-base" style={{ color: "var(--ink-secondary)" }}>
+              <span className="font-mono-num text-base opacity-80" style={{ color: "var(--ink-on-accent)" }}>
                 / 100
               </span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--ink-primary)" }}>
+            <p className="mt-3 text-xs font-medium leading-relaxed" style={{ color: "var(--ink-on-accent)" }}>
               {repo.externalMergedPrs30d} external PRs merged out of {repo.mergedPrs30d} human PRs in 30 days
             </p>
           </div>

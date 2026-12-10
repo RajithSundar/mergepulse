@@ -1,38 +1,48 @@
-/* Hallmark · v2.0.0 · theme: custom (by request) · genre: editorial · posture: committed · hero: split · nav: edge-aligned · footer: minimal · signature: isometric-pr-funnel-and-velocity-index */
-/* critique: warm alabaster canvas with ink-black type, electric-violet + acid-lime hero moment, quiet chrome in directory */
+/* Hallmark · v2.0.0 · theme: custom (by request) · genre: editorial · posture: committed · hero: full-bleed · nav: edge-aligned · footer: minimal · signature: living-underwater-repo-tank */
+/* critique: deep hand-painted ocean teal canvas, sunlit gold & lagoon cyan accents, sea-glass surfaces, buoyant depth-stratified repo bubbles */
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f3f3ef;
-  --bg-surface: #fcfcfa;
-  --bg-subtle: #e9e9e2;
-  --bg-inset: #ecece6;
+  --bg-canvas: #071a29;
+  --bg-surface: #0c263a;
+  --bg-surface-glass: rgba(10, 32, 49, 0.78);
+  --bg-subtle: #12354e;
+  --bg-inset: #091f31;
 
-  --ink-primary: #0b0b0d;
-  --ink-secondary: #43434a;
-  --ink-muted: #6b6b73;
+  --ink-primary: #eef8fc;
+  --ink-secondary: #a9d0e2;
+  --ink-muted: #74a2b8;
+  --ink-on-accent: #061826;
 
-  --border-hairline: rgba(11, 11, 13, 0.1);
-  --border-strong: rgba(11, 11, 13, 0.22);
+  --border-hairline: rgba(148, 214, 238, 0.16);
+  --border-strong: rgba(148, 214, 238, 0.34);
 
-  --accent-lime: #d2ff28;
-  --accent-lime-soft: #ecff9e;
-  --accent-violet: #a578ff;
-  --accent-violet-soft: #ece3ff;
-  --accent-violet-ink: #5628c6;
+  --accent-sun: #f5c96b;
+  --accent-sun-soft: rgba(245, 201, 107, 0.16);
+  --accent-cyan: #4dd6eb;
+  --accent-cyan-soft: rgba(77, 214, 235, 0.15);
+  --accent-coral: #f08a6c;
+  --accent-coral-soft: rgba(240, 138, 108, 0.16);
 
-  --semantic-good: #15803d;
-  --semantic-good-bg: #dcfce7;
-  --semantic-warn: #a16207;
-  --semantic-warn-bg: #fef9c3;
-  --semantic-bad: #b91c1c;
-  --semantic-bad-bg: #fee2e2;
+  /* Semantic aliases for existing components */
+  --accent-lime: #f5c96b;
+  --accent-lime-soft: rgba(245, 201, 107, 0.18);
+  --accent-violet: #4dd6eb;
+  --accent-violet-soft: rgba(77, 214, 235, 0.16);
+  --accent-violet-ink: #7be5f5;
 
-  --heat-0: #e9e9e2;
-  --heat-1: #bbf7d0;
-  --heat-2: #4ade80;
-  --heat-3: #16a34a;
-  --heat-4: #15803d;
+  --semantic-good: #4ade80;
+  --semantic-good-bg: rgba(74, 222, 128, 0.14);
+  --semantic-warn: #fbbf24;
+  --semantic-warn-bg: rgba(251, 191, 36, 0.15);
+  --semantic-bad: #f87171;
+  --semantic-bad-bg: rgba(248, 113, 113, 0.15);
+
+  --heat-0: #0f2e45;
+  --heat-1: #14532d;
+  --heat-2: #15803d;
+  --heat-3: #22c55e;
+  --heat-4: #4ade80;
 
   --radius-control: 10px;
   --radius-card: 16px;
@@ -54,6 +64,7 @@
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
 }
 
 html,
@@ -105,11 +116,11 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--ink-primary);
+  outline: 2px solid var(--accent-sun);
   outline-offset: 2px;
 }
 
-/* Tactile press feedback (Emil Kowalski principle) */
+/* Tactile press feedback */
 .btn-press {
   transition-property: transform, background-color, border-color, color;
   transition-duration: var(--duration-fast);
@@ -121,13 +132,14 @@ select:focus-visible {
 }
 
 .btn-primary {
-  background-color: var(--ink-primary);
-  color: var(--bg-surface);
+  background-color: var(--accent-sun);
+  color: var(--ink-on-accent);
   border-radius: var(--radius-pill);
+  font-weight: 600;
 }
 
 .btn-secondary {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-surface-glass);
   color: var(--ink-primary);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
@@ -135,6 +147,7 @@ select:focus-visible {
 
 .surface-card {
   background-color: var(--bg-surface);
+  color: var(--ink-primary);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-card);
   transition-property: border-color, transform;
@@ -142,8 +155,17 @@ select:focus-visible {
   transition-timing-function: var(--ease-out);
 }
 
+.glass-panel {
+  background-color: var(--bg-surface-glass);
+  color: var(--ink-primary);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+}
+
 .control-input {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-inset);
   color: var(--ink-primary);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
@@ -159,16 +181,17 @@ select:focus-visible {
 /* Hover refinements gated for fine pointer devices only */
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
-    background-color: var(--ink-secondary);
+    background-color: var(--accent-cyan);
+    color: var(--ink-on-accent);
   }
 
   .btn-secondary:hover {
     background-color: var(--bg-subtle);
-    border-color: var(--ink-primary);
+    border-color: var(--accent-cyan);
   }
 
   .surface-card-interactive:hover {
-    border-color: var(--ink-primary);
+    border-color: var(--accent-cyan);
   }
 }
 
@@ -210,6 +233,76 @@ select:focus-visible {
   .mobile-safe-main {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* Living MergeTank underwater motion (GPU-composited transform only) */
+@keyframes tank-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes swim-rtl {
+  0% {
+    transform: translate3d(108vw, 0, 0);
+  }
+  50% {
+    transform: translate3d(45vw, -12px, 0);
+  }
+  100% {
+    transform: translate3d(-28vw, 4px, 0);
+  }
+}
+
+@keyframes swim-ltr {
+  0% {
+    transform: translate3d(-26vw, 0, 0) scaleX(-1);
+  }
+  50% {
+    transform: translate3d(42vw, -10px, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate3d(108vw, 6px, 0) scaleX(-1);
+  }
+}
+
+@keyframes octopus-sway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(6px, -6px, 0) rotate(1.5deg);
+  }
+}
+
+.tank-bubble-bob {
+  animation-name: tank-bob;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.tank-creature-rtl {
+  animation-name: swim-rtl;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.tank-creature-ltr {
+  animation-name: swim-ltr;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.tank-octopus {
+  animation: octopus-sway 7s ease-in-out infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {

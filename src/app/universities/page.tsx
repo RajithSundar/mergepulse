@@ -1,12 +1,29 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { AuthGate } from "@/components/AuthGate";
 import { UniversitiesDirectory } from "@/components/UniversitiesDirectory";
 import { listUniversities } from "@/lib/universities";
+import { getSession } from "@/lib/auth";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function UniversitiesPage() {
+  const session = await getSession();
+  if (!session) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="mobile-safe-main flex-1">
+          <AuthGate
+            title="Dive into campus hubs"
+            description="Sign in with GitHub to browse 38+ NIRF India & global university open-source hubs, sync campus orgs, and ship PRs with student builders."
+          />
+        </main>
+      </div>
+    );
+  }
+
   const items = await listUniversities();
 
   return (

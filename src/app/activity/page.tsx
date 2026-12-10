@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { desc, eq, gt } from "drizzle-orm";
 import { Navbar } from "@/components/Navbar";
+import { AuthGate } from "@/components/AuthGate";
 import {
   ActivityDashboard,
   type ActivityMe,
@@ -24,9 +25,23 @@ export const metadata: Metadata = {
 };
 
 export default async function ActivityPage() {
+  const session = await getSession();
+  if (!session) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="mobile-safe-main flex-1">
+          <AuthGate
+            title="Track your open-source streak"
+            description="Sign in with GitHub to unlock your 16-week green contribution bar, automatic Via MergeTank PR attribution, and the Global Activeness Leaderboard."
+          />
+        </main>
+      </div>
+    );
+  }
+
   await ensureSchema();
   const db = getDb();
-  const session = await getSession();
 
   const leaderboardRows = await db
     .select()

@@ -56,9 +56,9 @@ const MAX_HOURS_OPTIONS = [
 function scoreStyle(score: number) {
   if (score >= 80) {
     return {
-      backgroundColor: "var(--accent-lime)",
-      color: "var(--ink-primary)",
-      borderColor: "var(--ink-primary)",
+      backgroundColor: "var(--accent-sun)",
+      color: "var(--ink-on-accent)",
+      borderColor: "var(--ink-on-accent)",
     };
   }
   if (score >= 60) {

@@ -9,6 +9,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { AuthGate } from "@/components/AuthGate";
+import { getSession } from "@/lib/auth";
 import {
   getHallOfFameSeats,
   HALL_OF_FAME_CAP,
@@ -103,6 +105,21 @@ function PrProofPlaque({ founder }: { founder: HallOfFameFounder }) {
 }
 
 export default async function HallOfFamePage() {
+  const session = await getSession();
+  if (!session) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="mobile-safe-main flex-1">
+          <AuthGate
+            title="Enter The Founding Ten Hall of Fame"
+            description="Sign in with GitHub to view the Founding Ten pioneers and claim one of the remaining permanent plaques by shipping a PR from MergeTank."
+          />
+        </main>
+      </div>
+    );
+  }
+
   const seats = await getHallOfFameSeats();
   const claimedCount = seats.filter((s) => s.founder !== null).length;
   const openCount = HALL_OF_FAME_CAP - claimedCount;
@@ -130,9 +147,8 @@ export default async function HallOfFamePage() {
             <span
               className="font-mono-num inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
               style={{
-                backgroundColor: "var(--accent-lime)",
-                color: "var(--ink-primary)",
-                border: "1.5px solid var(--ink-primary)",
+                backgroundColor: "var(--accent-sun)",
+                color: "var(--ink-on-accent)",
               }}
             >
               <Crown className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
@@ -274,20 +290,17 @@ export default async function HallOfFamePage() {
         {/* The Founding Podium: Seats #01, #02, #03 */}
         <section aria-label="Founding podium" className="mt-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Seat #01 — Genesis Pioneer (Acid Lime Monument Plaque) */}
+            {/* Seat #01 — Genesis Pioneer (Sunlit Gold Monument Plaque) */}
             <article
               className="flex flex-col justify-between gap-6 p-6 sm:p-7 lg:col-span-6"
               style={{
                 backgroundColor: seatOne.founder
-                  ? "var(--accent-lime)"
+                  ? "var(--accent-sun)"
                   : "var(--bg-surface)",
                 border: seatOne.founder
-                  ? "2px solid var(--ink-primary)"
+                  ? "2px solid var(--ink-on-accent)"
                   : "2px dashed var(--border-strong)",
                 borderRadius: "var(--radius-panel)",
-                boxShadow: seatOne.founder
-                  ? "6px 6px 0 var(--ink-primary)"
-                  : "none",
               }}
             >
               <div>
@@ -296,8 +309,8 @@ export default async function HallOfFamePage() {
                     <span
                       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                       style={{
-                        backgroundColor: "var(--ink-primary)",
-                        color: "var(--accent-lime)",
+                        backgroundColor: "var(--ink-on-accent)",
+                        color: "var(--accent-sun)",
                       }}
                       aria-hidden="true"
                     >
@@ -306,13 +319,21 @@ export default async function HallOfFamePage() {
                     <div className="min-w-0">
                       <p
                         className="font-display text-sm font-semibold"
-                        style={{ color: "var(--ink-primary)" }}
+                        style={{
+                          color: seatOne.founder
+                            ? "var(--ink-on-accent)"
+                            : "var(--ink-primary)",
+                        }}
                       >
                         Genesis Pioneer
                       </p>
                       <p
-                        className="font-mono-num text-xs"
-                        style={{ color: "var(--ink-secondary)" }}
+                        className="font-mono-num text-xs opacity-80"
+                        style={{
+                          color: seatOne.founder
+                            ? "var(--ink-on-accent)"
+                            : "var(--ink-muted)",
+                        }}
                       >
                         {seatOne.founder
                           ? `Inducted ${formatClaimedDate(seatOne.founder.claimedAt)}`
@@ -323,7 +344,11 @@ export default async function HallOfFamePage() {
 
                   <span
                     className="font-display font-mono-num shrink-0 whitespace-nowrap text-5xl font-semibold leading-none tracking-tight sm:text-6xl"
-                    style={{ color: "var(--ink-primary)" }}
+                    style={{
+                      color: seatOne.founder
+                        ? "var(--ink-on-accent)"
+                        : "var(--ink-primary)",
+                    }}
                   >
                     #01
                   </span>
@@ -338,7 +363,7 @@ export default async function HallOfFamePage() {
                         alt={`@${seatOne.founder.login}`}
                         className="h-16 w-16 shrink-0 rounded-full"
                         style={{
-                          border: "2px solid var(--ink-primary)",
+                          border: "2px solid var(--ink-on-accent)",
                           backgroundColor: "var(--bg-surface)",
                         }}
                       />
@@ -349,7 +374,7 @@ export default async function HallOfFamePage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-display inline-flex items-center gap-1.5 text-2xl font-semibold tracking-tight hover:underline sm:text-3xl"
-                        style={{ color: "var(--ink-primary)" }}
+                        style={{ color: "var(--ink-on-accent)" }}
                       >
                         <span className="truncate">
                           @{seatOne.founder.login}
@@ -364,8 +389,8 @@ export default async function HallOfFamePage() {
                         seatOne.founder.name.toLowerCase() !==
                           seatOne.founder.login.toLowerCase() && (
                           <p
-                            className="text-sm font-medium"
-                            style={{ color: "var(--ink-secondary)" }}
+                            className="text-sm font-medium opacity-80"
+                            style={{ color: "var(--ink-on-accent)" }}
                           >
                             {seatOne.founder.name}
                           </p>
@@ -379,7 +404,7 @@ export default async function HallOfFamePage() {
                 <div>
                   <p
                     className="mb-2 text-xs font-semibold"
-                    style={{ color: "var(--ink-primary)" }}
+                    style={{ color: "var(--ink-on-accent)" }}
                   >
                     Verified founding pull request
                   </p>
