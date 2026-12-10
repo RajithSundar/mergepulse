@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { LivingTankHero } from "@/components/LivingTankHero";
 import { DirectoryExplorer } from "@/components/DirectoryExplorer";
 import { SignInTriggerButton } from "@/components/SignInTriggerButton";
+import { PixelScrollSection } from "@/components/PixelScrollSection";
 import { getIndexMeta, searchRepositories } from "@/lib/queries";
 import { getSession } from "@/lib/auth";
 import { formatCompactNumber } from "@/lib/metrics";
@@ -57,9 +58,9 @@ export default async function HomePage() {
             />
           </Suspense>
         ) : (
-          /* Signed-out visitors see what unlocks after GitHub login */
-          <section
-            aria-label="Unlock the full tank"
+          /* Signed-out visitors see what unlocks after GitHub login with GSAP scroll choreography */
+          <PixelScrollSection
+            ariaLabel="Unlock the full tank"
             className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -92,8 +93,8 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="surface-card p-5">
+            <div className="card-3d-stage mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="surface-card card-3d-tilt p-5">
                 <span
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full"
                   style={{
@@ -117,7 +118,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="surface-card p-5">
+              <div className="surface-card card-3d-tilt p-5">
                 <span
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full"
                   style={{
@@ -140,7 +141,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="surface-card p-5">
+              <div className="surface-card card-3d-tilt p-5">
                 <span
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full"
                   style={{
@@ -163,7 +164,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="surface-card p-5">
+              <div className="surface-card card-3d-tilt p-5">
                 <span
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full"
                   style={{
@@ -186,7 +187,7 @@ export default async function HomePage() {
                 </p>
               </div>
             </div>
-          </section>
+          </PixelScrollSection>
         )}
       </main>
 

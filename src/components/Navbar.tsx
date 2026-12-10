@@ -9,6 +9,8 @@ import {
   GraduationCap,
   Flame,
   Github,
+  Bookmark,
+  RefreshCw,
 } from "lucide-react";
 import type { PublicUser } from "@/lib/auth";
 import { InspectModal } from "./InspectModal";
@@ -21,6 +23,7 @@ export function Navbar() {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [oauthConfigured, setOauthConfigured] = useState(false);
+  const [autoSyncing, setAutoSyncing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -49,15 +52,49 @@ export function Navbar() {
     };
   }, []);
 
+  // On sign-in (?justSignedIn=1): sync global + university repos & activity, then hard-refresh the tab
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("justSignedIn") !== "1") return;
+
+    url.searchParams.delete("justSignedIn");
+    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+
+    let cancelled = false;
+    setAutoSyncing(true);
+
+    Promise.allSettled([
+      fetch("/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limit: 20, mode: "auto" }),
+        signal: AbortSignal.timeout(45_000),
+      }),
+      fetch("/api/activity/sync", {
+        method: "POST",
+        signal: AbortSignal.timeout(30_000),
+      }),
+    ]).finally(() => {
+      if (cancelled) return;
+      setAutoSyncing(false);
+      // Hard-refresh the tab so all freshly synced repos, university hubs, and session state render immediately
+      window.location.reload();
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <>
       <header
-        className="sticky top-0 z-30 w-full border-b"
+        className="sticky top-0 z-30 w-full border-b-4"
         style={{
-          backgroundColor: "rgba(10, 35, 107, 0.88)",
-          backdropFilter: "blur(14px)",
-          WebkitBackdropFilter: "blur(14px)",
-          borderColor: "var(--border-hairline)",
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--ink-outline)",
+          boxShadow: "0 4px 0 rgba(7, 12, 28, 0.5)",
         }}
       >
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -70,11 +107,14 @@ export function Navbar() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo-mascot.png"
-                alt=""
-                className="h-9 w-9 object-contain"
+                alt="MergeTank logo"
+                width={40}
+                height={46}
+                className="h-11 w-10 object-contain"
+                style={{ imageRendering: "auto" }}
               />
               <span
-                className="font-display text-lg font-bold tracking-tight"
+                className="font-pixel-head text-xs sm:text-sm"
                 style={{ color: "var(--accent-coral)" }}
               >
                 MERGETANK
@@ -130,6 +170,17 @@ export function Navbar() {
                     Universities
                   </Link>
                   <Link
+                    href="/saved"
+                    className="text-sm font-medium transition-colors duration-150"
+                    style={{
+                      color: pathname.startsWith("/saved")
+                        ? "var(--accent-gold)"
+                        : "var(--ink-secondary)",
+                    }}
+                  >
+                    Saved
+                  </Link>
+                  <Link
                     href="/activity"
                     className="text-sm font-medium transition-colors duration-150"
                     style={{
@@ -170,6 +221,20 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {autoSyncing && (
+              <span
+                role="status"
+                className="hidden items-center gap-1.5 px-2.5 py-1 text-xs font-medium sm:inline-flex"
+                style={{
+                  backgroundColor: "var(--bg-inset)",
+                  color: "var(--accent-sun-hi)",
+                  border: "2px solid var(--ink-outline)",
+                }}
+              >
+                <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
+                Syncing…
+              </span>
+            )}
             {user && (
               <button
                 type="button"
@@ -249,16 +314,22 @@ export function Navbar() {
           </Link>
 
           <Link
-            href="/universities"
+            href={user ? "/saved" : "/universities"}
             className="btn-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium"
             style={{
-              color: pathname.startsWith("/universities")
-                ? "var(--accent-cyan)"
-                : "var(--ink-muted)",
+              color:
+                pathname.startsWith("/saved") ||
+                pathname.startsWith("/universities")
+                  ? "var(--accent-gold)"
+                  : "var(--ink-muted)",
             }}
           >
-            <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Campuses</span>
+            {user ? (
+              <Bookmark className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <GraduationCap className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{user ? "Saved" : "Campuses"}</span>
           </Link>
 
           <Link

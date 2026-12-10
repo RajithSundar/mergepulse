@@ -234,6 +234,13 @@ async function runSchemaMigration(c: Client) {
       pr_state TEXT NOT NULL,
       claimed_at INTEGER NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS user_bookmarks (
+      login TEXT NOT NULL,
+      repo_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (login, repo_id)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_bookmarks_login ON user_bookmarks(login)`,
   ];
 
   await c.batch(statements, "write");

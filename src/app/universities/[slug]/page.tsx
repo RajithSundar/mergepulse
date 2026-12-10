@@ -163,11 +163,11 @@ export default async function UniversityDetailPage({
           <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
             Students at {university.shortName}: add GitHub topics{" "}
             <code className="font-mono-num font-semibold" style={{ color: "var(--ink-primary)" }}>
-              mergepulse
+              mergetank
             </code>{" "}
             and{" "}
             <code className="font-mono-num font-semibold" style={{ color: "var(--ink-primary)" }}>
-              mergepulse-{university.slug}
+              mergetank-{university.slug}
             </code>{" "}
             to your repository to get queued for this campus hub automatically.
           </p>

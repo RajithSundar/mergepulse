@@ -11,6 +11,7 @@ import {
   X,
   RefreshCw,
   Flag,
+  Check,
 } from "lucide-react";
 import type { RepoListItem, RepoSort } from "@/lib/queries";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/lib/metrics";
 import { Sparkline } from "./Sparkline";
 import { SubmitRepoModal } from "./SubmitRepoModal";
+import { BookmarkButton } from "./BookmarkButton";
 import { trackRepoClick } from "@/lib/track-client";
 
 interface DirectoryExplorerProps {
@@ -111,9 +113,25 @@ export function DirectoryExplorer({
   );
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [syncSuccess, setSyncSuccess] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [flagOpen, setFlagOpen] = useState(false);
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
   const isFirstMount = useRef(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/bookmarks?mode=ids")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ids?: string[] } | null) => {
+        if (!active || !data?.ids) return;
+        setBookmarkedIds(new Set(data.ids));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setQ(searchParams.get("q") ?? "");
@@ -263,6 +281,8 @@ export function DirectoryExplorer({
           setSyncNotice(
             `Synced ${added} live GitHub repositories for everyone (${data.source ?? "github-search"})`
           );
+          setSyncSuccess(true);
+          setTimeout(() => setSyncSuccess(false), 2200);
           router.refresh();
           const params = new URLSearchParams();
           if (q.trim()) params.set("q", q.trim());
@@ -299,18 +319,6 @@ export function DirectoryExplorer({
   async function handleLiveSync() {
     await runLiveSync("manual");
   }
-
-  // Automatically trigger a fast shared sync right after GitHub sign-in (?justSignedIn=1)
-  useEffect(() => {
-    if (autoSyncTriggered.current) return;
-    if (searchParams.get("justSignedIn") === "1") {
-      autoSyncTriggered.current = true;
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.delete("justSignedIn");
-      window.history.replaceState({}, "", nextUrl.toString());
-      void runLiveSync("auto");
-    }
-  }, [searchParams, runLiveSync]);
 
   return (
     <section
@@ -350,14 +358,25 @@ export function DirectoryExplorer({
             type="button"
             onClick={handleLiveSync}
             disabled={syncing}
-            className="btn-press btn-secondary inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
+            className={`btn-press btn-secondary inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50 ${syncSuccess ? "confirm-pulse" : ""}`}
           >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            {syncing ? "Syncing live repos" : "Sync live repos"}
+            <span className="icon-morph-stack h-3.5 w-3.5" aria-hidden="true">
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""} ${syncSuccess ? "icon-morph-out" : "icon-morph-in"}`}
+                strokeWidth={1.75}
+              />
+              <Check
+                className={`h-3.5 w-3.5 ${syncSuccess ? "icon-morph-in" : "icon-morph-out"}`}
+                strokeWidth={2.5}
+              />
+            </span>
+            <span>
+              {syncSuccess
+                ? "Synced"
+                : syncing
+                  ? "Syncing live repos"
+                  : "Sync live repos"}
+            </span>
           </button>
         </div>
       </div>
@@ -365,7 +384,7 @@ export function DirectoryExplorer({
       {syncNotice && (
         <p
           role="status"
-          className="mb-4 rounded-xl px-4 py-2.5 text-sm"
+          className="mask-wipe-in mb-4 px-4 py-2.5 text-sm"
           style={{
             backgroundColor: "var(--bg-surface)",
             border: "1px solid var(--border-strong)",
@@ -644,7 +663,7 @@ export function DirectoryExplorer({
             return (
               <article
                 key={repo.id}
-                className="surface-card surface-card-interactive p-4 sm:p-5"
+                className="surface-card surface-card-interactive row-instant p-4 sm:p-5"
               >
                 {/* Mobile card layout (< lg) */}
                 <div className="lg:hidden">
@@ -666,12 +685,27 @@ export function DirectoryExplorer({
                         </p>
                       )}
                     </div>
-                    <span
-                      className="font-mono-num inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border text-sm font-medium"
-                      style={badge}
-                    >
-                      {repo.velocityScore}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <BookmarkButton
+                        compact
+                        repoId={repo.id}
+                        initialSaved={bookmarkedIds.has(repo.id)}
+                        onToggle={(saved) =>
+                          setBookmarkedIds((prev) => {
+                            const next = new Set(prev);
+                            if (saved) next.add(repo.id);
+                            else next.delete(repo.id);
+                            return next;
+                          })
+                        }
+                      />
+                      <span
+                        className="font-mono-num inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border text-sm font-medium"
+                        style={badge}
+                      >
+                        {repo.velocityScore}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
@@ -783,6 +817,19 @@ export function DirectoryExplorer({
                       >
                         <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
                       </a>
+                      <BookmarkButton
+                        compact
+                        repoId={repo.id}
+                        initialSaved={bookmarkedIds.has(repo.id)}
+                        onToggle={(saved) =>
+                          setBookmarkedIds((prev) => {
+                            const next = new Set(prev);
+                            if (saved) next.add(repo.id);
+                            else next.delete(repo.id);
+                            return next;
+                          })
+                        }
+                      />
                     </div>
                     {repo.description && (
                       <p
