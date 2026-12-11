@@ -13,13 +13,18 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { RepoListItem } from "@/lib/queries";
+import type { PersonalizedRepoItem } from "@/lib/personalization";
 import { formatCompactNumber, formatMergeDuration } from "@/lib/metrics";
 import { trackRepoClick } from "@/lib/track-client";
+import { fetchCachedJson } from "@/lib/client-cache";
 import { BookmarkButton } from "./BookmarkButton";
 import { Sparkline } from "./Sparkline";
 
 interface LivingTankHeroProps {
   repos: RepoListItem[];
+  personalizedRepos?: PersonalizedRepoItem[];
+  learnedStackLabels?: string[];
+  userLogin?: string | null;
   authenticated: boolean;
   totalRepos: number;
   totalMerged30d: number;
@@ -754,11 +759,20 @@ function PixelAquariumCanvas({
 
 export function LivingTankHero({
   repos,
+  personalizedRepos = [],
+  learnedStackLabels = [],
+  userLogin = null,
   authenticated,
   totalRepos,
   totalMerged30d,
 }: LivingTankHeroProps) {
-  const tankRepos = repos.slice(0, BUBBLE_SLOTS.length);
+  const hasPersonalized = authenticated && personalizedRepos.length > 0;
+  const [tankMode, setTankMode] = useState<"for-you" | "global">(
+    hasPersonalized ? "for-you" : "global"
+  );
+  const activeList: PersonalizedRepoItem[] =
+    tankMode === "for-you" && hasPersonalized ? personalizedRepos : repos;
+  const tankRepos = activeList.slice(0, BUBBLE_SLOTS.length);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [overviewIndex, setOverviewIndex] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
@@ -771,9 +785,8 @@ export function LivingTankHero({
   useEffect(() => {
     if (!authenticated) return;
     let active = true;
-    fetch("/api/bookmarks?mode=ids")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { ids?: string[] } | null) => {
+    fetchCachedJson<{ ids?: string[] }>("/api/bookmarks?mode=ids", 15_000)
+      .then((data) => {
         if (!active || !data?.ids) return;
         setBookmarkedIds(new Set(data.ids));
       })
@@ -914,19 +927,97 @@ export function LivingTankHero({
                 className="font-pixel-head text-base leading-relaxed sm:text-xl"
                 style={{ color: "var(--ink-primary)" }}
               >
-                WHERE ACTIVE REPOS RISE
+                {tankMode === "for-you" && hasPersonalized
+                  ? "YOUR PERSONAL TANK"
+                  : "WHERE ACTIVE REPOS RISE"}
               </h1>
               <p
                 className="mt-2 text-sm leading-relaxed sm:text-base"
                 style={{ color: "var(--ink-secondary)" }}
               >
-                Open-source GitHub repos stratified by live human PR velocity.
-                Click any pixel orb to inspect — fast-merging repos rise to the
-                sunlit surface.
+                {tankMode === "for-you" && hasPersonalized
+                  ? `Fast-merging repos learned from @${userLogin}'s GitHub stack, bookmarks, and PRs. Click any orb for a quick overview.`
+                  : "Open-source GitHub repos stratified by live human PR velocity. Click any pixel orb to inspect — fast-merging repos rise to the sunlit surface."}
               </p>
+              {tankMode === "for-you" && learnedStackLabels.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span
+                    className="text-[11px] font-medium"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    Learned taste:
+                  </span>
+                  {learnedStackLabels.map((lbl) => (
+                    <span
+                      key={lbl}
+                      className="px-2 py-0.5 font-mono-num text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: "var(--bg-inset)",
+                        color: "var(--accent-sun-hi)",
+                        border: "1px solid var(--border-strong)",
+                      }}
+                    >
+                      {lbl}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              {hasPersonalized && (
+                <div
+                  className="inline-flex p-0.5"
+                  style={{
+                    backgroundColor: "var(--bg-surface)",
+                    border: "2px solid var(--ink-outline)",
+                    boxShadow: "3px 3px 0 var(--ink-outline)",
+                  }}
+                  role="group"
+                  aria-label="Tank ranking mode"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTankMode("for-you");
+                      setSelectedIndex(0);
+                    }}
+                    className="px-3 py-1.5 text-xs font-bold cursor-pointer"
+                    style={{
+                      backgroundColor:
+                        tankMode === "for-you"
+                          ? "var(--accent-sun)"
+                          : "transparent",
+                      color:
+                        tankMode === "for-you"
+                          ? "var(--ink-on-accent)"
+                          : "var(--ink-secondary)",
+                    }}
+                  >
+                    For you
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTankMode("global");
+                      setSelectedIndex(0);
+                    }}
+                    className="px-3 py-1.5 text-xs font-bold cursor-pointer"
+                    style={{
+                      backgroundColor:
+                        tankMode === "global"
+                          ? "var(--accent-coral)"
+                          : "transparent",
+                      color:
+                        tankMode === "global"
+                          ? "var(--ink-on-accent)"
+                          : "var(--ink-secondary)",
+                    }}
+                  >
+                    Global top
+                  </button>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => setPaused((p) => !p)}
@@ -987,7 +1078,10 @@ export function LivingTankHero({
         </div>
 
         {/* Depth-stratified 16-bit Pixel Repo Bubbles (Desktop & Tablet) */}
-        <div className="relative z-10 mx-auto mt-1 hidden h-[380px] max-w-[1320px] px-4 sm:block sm:px-6 lg:h-[420px] lg:px-8">
+        <div
+          data-tour="tank-hero"
+          className="relative z-10 mx-auto mt-1 hidden h-[380px] max-w-[1320px] px-4 sm:block sm:px-6 lg:h-[420px] lg:px-8"
+        >
           {tankRepos.map((repo, idx) => {
             const slot = BUBBLE_SLOTS[idx];
             if (!slot) return null;
@@ -1114,7 +1208,10 @@ export function LivingTankHero({
 
         {/* Selected Repo 9-Slice Pixel Inspector Dock */}
         {activeRepo && (
-          <div className="relative z-20 mx-auto max-w-[1320px] px-4 pb-6 pt-3 sm:px-6 lg:px-8 lg:pb-8">
+          <div
+            data-tour="tank-dock"
+            className="relative z-20 mx-auto max-w-[1320px] px-4 pb-6 pt-3 sm:px-6 lg:px-8 lg:pb-8"
+          >
             <div className="glass-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-4">
               <div key={activeRepo.id} className="mask-wipe-in min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1149,6 +1246,18 @@ export function LivingTankHero({
                       }}
                     >
                       {activeRepo.primaryLanguage}
+                    </span>
+                  )}
+                  {tankMode === "for-you" && activeRepo.matchReason && (
+                    <span
+                      className="px-2 py-0.5 font-mono-num text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: "var(--accent-sun-soft)",
+                        color: "var(--accent-sun-hi)",
+                        border: "1px solid var(--accent-sun)",
+                      }}
+                    >
+                      {activeRepo.matchReason}
                     </span>
                   )}
                 </div>
@@ -1295,6 +1404,18 @@ export function LivingTankHero({
                       }}
                     >
                       {overviewRepo.primaryLanguage}
+                    </span>
+                  )}
+                  {tankMode === "for-you" && overviewRepo.matchReason && (
+                    <span
+                      className="px-2 py-0.5 font-mono-num text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: "var(--accent-sun-soft)",
+                        color: "var(--accent-sun-hi)",
+                        border: "1px solid var(--accent-sun)",
+                      }}
+                    >
+                      {overviewRepo.matchReason}
                     </span>
                   )}
                 </div>

@@ -5,6 +5,7 @@ import {
   listBookmarkedRepos,
   toggleBookmark,
 } from "@/lib/bookmarks";
+import { buildAndSaveUserInterestProfile } from "@/lib/personalization";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
@@ -51,6 +52,12 @@ export async function POST(req: NextRequest) {
 
   try {
     const result = await toggleBookmark(session.login, repoId);
+    // Incrementally re-learn the user's taste profile in the background when they save a repo
+    if (result.saved) {
+      void buildAndSaveUserInterestProfile(session.login, session.token).catch(
+        () => {}
+      );
+    }
     return NextResponse.json({
       ok: true,
       repoId,

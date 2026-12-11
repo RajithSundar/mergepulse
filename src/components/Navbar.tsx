@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { PublicUser } from "@/lib/auth";
+import { fetchCachedJson } from "@/lib/client-cache";
 import { InspectModal } from "./InspectModal";
 import { AuthModal } from "./AuthModal";
 
@@ -27,22 +28,17 @@ export function Navbar() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me")
-      .then((r) => (r.ok ? r.json() : null))
-      .then(
-        (
-          data: {
-            user?: PublicUser | null;
-            isAdmin?: boolean;
-            oauthConfigured?: boolean;
-          } | null
-        ) => {
-          if (!active || !data) return;
-          setUser(data.user ?? null);
-          setIsAdmin(Boolean(data.isAdmin));
-          setOauthConfigured(Boolean(data.oauthConfigured));
-        }
-      )
+    fetchCachedJson<{
+      user?: PublicUser | null;
+      isAdmin?: boolean;
+      oauthConfigured?: boolean;
+    }>("/api/auth/me", 15_000)
+      .then((data) => {
+        if (!active || !data) return;
+        setUser(data.user ?? null);
+        setIsAdmin(Boolean(data.isAdmin));
+        setOauthConfigured(Boolean(data.oauthConfigured));
+      })
       .catch(() => {});
     const onOpenAuth = () => setAuthOpen(true);
     window.addEventListener("mergetank:open-auth", onOpenAuth);
@@ -60,6 +56,12 @@ export function Navbar() {
 
     url.searchParams.delete("justSignedIn");
     window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    try {
+      window.sessionStorage.removeItem("mergetank_tour_seen_session");
+      window.sessionStorage.setItem("mergetank_just_signed_in_prompt", "1");
+    } catch {
+      // ignore storage errors
+    }
 
     let cancelled = false;
     setAutoSyncing(true);
@@ -74,6 +76,10 @@ export function Navbar() {
       fetch("/api/activity/sync", {
         method: "POST",
         signal: AbortSignal.timeout(30_000),
+      }),
+      fetch("/api/profile/learn", {
+        method: "POST",
+        signal: AbortSignal.timeout(20_000),
       }),
     ]).finally(() => {
       if (cancelled) return;
@@ -114,14 +120,14 @@ export function Navbar() {
                 style={{ imageRendering: "auto" }}
               />
               <span
-                className="font-pixel-head text-xs sm:text-sm"
+                className="font-pixel-head whitespace-nowrap shrink-0 text-xs sm:text-sm"
                 style={{ color: "var(--accent-coral)" }}
               >
                 MERGETANK
               </span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-5 md:flex">
+            <nav data-tour="nav-links" aria-label="Primary" className="hidden items-center gap-5 md:flex">
               <Link
                 href="/how-it-works"
                 className="text-sm font-medium transition-colors duration-150"

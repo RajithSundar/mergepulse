@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
+import { invalidateClientCache } from "@/lib/client-cache";
 
 interface BookmarkButtonProps {
   repoId: string;
@@ -59,6 +60,7 @@ export function BookmarkButton({
       const data = (await res.json()) as { saved?: boolean };
       const confirmed = Boolean(data.saved);
       setSaved(confirmed);
+      invalidateClientCache("/api/bookmarks");
       onToggle?.(confirmed);
     } catch {
       setSaved(!next);

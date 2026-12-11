@@ -241,6 +241,24 @@ async function runSchemaMigration(c: Client) {
       PRIMARY KEY (login, repo_id)
     )`,
     `CREATE INDEX IF NOT EXISTS idx_bookmarks_login ON user_bookmarks(login)`,
+    `CREATE TABLE IF NOT EXISTS repo_deep_profiles (
+      repo_id TEXT PRIMARY KEY REFERENCES repositories(id) ON DELETE CASCADE,
+      readme_excerpt TEXT NOT NULL DEFAULT '',
+      dependencies_json TEXT NOT NULL DEFAULT '[]',
+      arch_tags_json TEXT NOT NULL DEFAULT '[]',
+      embedding_json TEXT,
+      profiled_at INTEGER NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS user_interest_profiles (
+      login TEXT PRIMARY KEY,
+      languages_json TEXT NOT NULL DEFAULT '{}',
+      topics_json TEXT NOT NULL DEFAULT '[]',
+      dependencies_json TEXT NOT NULL DEFAULT '[]',
+      arch_tags_json TEXT NOT NULL DEFAULT '[]',
+      keywords_json TEXT NOT NULL DEFAULT '[]',
+      repos_analyzed INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL
+    )`,
   ];
 
   await c.batch(statements, "write");

@@ -8,7 +8,11 @@ import { BookmarkButton } from "@/components/BookmarkButton";
 import { getRepositoryDetail } from "@/lib/queries";
 import { listBookmarkedRepoIds } from "@/lib/bookmarks";
 import { getSession } from "@/lib/auth";
-import { formatCompactNumber, formatMergeDuration } from "@/lib/metrics";
+import {
+  computeVelocityBreakdown,
+  formatCompactNumber,
+  formatMergeDuration,
+} from "@/lib/metrics";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +60,64 @@ export default async function RepoDetailPage({
     1,
     ...repo.dailyActivity.map((d) => d.humanMergedCount)
   );
+  const activeMergeDays30d = repo.dailyActivity.filter(
+    (d) => d.humanMergedCount > 0
+  ).length;
+  const daysSinceLastMerge = repo.lastPrMergedAt
+    ? Math.max(0, (Date.now() - repo.lastPrMergedAt) / 86_400_000)
+    : 30;
+  const breakdown = computeVelocityBreakdown({
+    mergedPrs30d: repo.mergedPrs30d,
+    externalMergedPrs30d: repo.externalMergedPrs30d,
+    externalClosedPrs30d: repo.externalClosedPrs30d,
+    medianMergeHours: repo.medianMergeHours,
+    uniqueExternalContributors30d: repo.uniqueExternalContributors30d,
+    botPrRatio: repo.botPrRatio,
+    goodFirstIssueCount: repo.goodFirstIssueCount,
+    helpWantedCount: repo.helpWantedCount,
+    hasContributingGuide: repo.hasContributingGuide,
+    isArchived: repo.isArchived,
+    daysSinceLastMerge,
+    activeMergeDays30d,
+  });
+  const breakdownRows = [
+    {
+      label: "External acceptance rate",
+      points: breakdown.externalAcceptance.points,
+      max: breakdown.externalAcceptance.max,
+      color: "var(--accent-sun-hi)",
+    },
+    {
+      label: "External merge volume",
+      points: breakdown.externalVolume.points,
+      max: breakdown.externalVolume.max,
+      color: "var(--accent-cyan)",
+    },
+    {
+      label: "Recency & freshness",
+      points: breakdown.freshness.points,
+      max: breakdown.freshness.max,
+      color: "var(--accent-gold)",
+    },
+    {
+      label: "Cadence consistency",
+      points: breakdown.cadenceConsistency.points,
+      max: breakdown.cadenceConsistency.max,
+      color: "var(--accent-coral)",
+    },
+    {
+      label: "Merge turnaround speed",
+      points: breakdown.mergeSpeed.points,
+      max: breakdown.mergeSpeed.max,
+      color: "var(--accent-violet-ink)",
+    },
+    {
+      label: "Breadth & onboarding",
+      points: breakdown.breadthAndOnboarding.points,
+      max: breakdown.breadthAndOnboarding.max,
+      color: "var(--ink-muted)",
+    },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -227,6 +289,76 @@ export default async function RepoDetailPage({
             </div>
           </div>
         </div>
+
+        {/* Transparent ML v2 Velocity Score Breakdown */}
+        <section
+          aria-label="Velocity score breakdown"
+          className="surface-card mt-5 p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2
+                className="font-display text-base font-semibold sm:text-lg"
+                style={{ color: "var(--ink-primary)" }}
+              >
+                How this score is calculated
+              </h2>
+              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                Calibrated on 12,468 active repositories (monotonic ML v2 ·{" "}
+                {activeMergeDays30d} active merge days in 30d)
+              </p>
+            </div>
+            <span
+              className="font-mono-num text-xs font-semibold"
+              style={{ color: "var(--accent-sun-hi)" }}
+            >
+              Total {breakdown.total} / 100
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {breakdownRows.map((row) => {
+              const pct = Math.min(100, Math.round((row.points / row.max) * 100));
+              return (
+                <div
+                  key={row.label}
+                  className="p-3"
+                  style={{
+                    backgroundColor: "var(--bg-inset)",
+                    border: "2px solid var(--ink-outline)",
+                  }}
+                >
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span style={{ color: "var(--ink-secondary)" }}>
+                      {row.label}
+                    </span>
+                    <span
+                      className="font-mono-num font-bold"
+                      style={{ color: "var(--ink-primary)" }}
+                    >
+                      {row.points} / {row.max}
+                    </span>
+                  </div>
+                  <div
+                    className="mt-2 h-2 w-full overflow-hidden"
+                    style={{
+                      backgroundColor: "var(--bg-canvas)",
+                      border: "1px solid var(--ink-outline)",
+                    }}
+                  >
+                    <div
+                      className="h-full"
+                      style={{
+                        width: `${pct}%`,
+                        backgroundColor: row.color,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
         {/* 30-day Daily Merged PRs chart + Recently Merged External PRs */}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">

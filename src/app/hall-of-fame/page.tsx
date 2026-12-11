@@ -191,29 +191,25 @@ export default async function HallOfFamePage() {
             claimed, each founding plaque is permanently etched in the ledger.
           </p>
 
-          {/* Ink-black How to Claim strip */}
-          <div
-            className="mt-6 grid grid-cols-1 items-center gap-5 p-5 sm:p-6 lg:grid-cols-12"
-            style={{
-              backgroundColor: "var(--ink-primary)",
-              color: "var(--bg-surface)",
-              borderRadius: "var(--radius-panel)",
-            }}
-          >
+          {/* How to Claim strip */}
+          <div className="surface-card mt-6 grid grid-cols-1 items-center gap-5 p-5 sm:p-6 lg:grid-cols-12">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-9">
               <div className="flex items-start gap-3">
                 <span
-                  className="font-mono-num inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                  className="font-mono-num inline-flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold"
                   style={{
-                    backgroundColor: "var(--accent-lime)",
-                    color: "var(--ink-primary)",
+                    backgroundColor: "var(--accent-sun)",
+                    color: "var(--ink-on-accent)",
+                    border: "2px solid var(--ink-outline)",
                   }}
                 >
                   01
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">Pick a repo here</p>
-                  <p className="mt-0.5 text-xs opacity-75">
+                  <p className="text-sm font-semibold" style={{ color: "var(--ink-primary)" }}>
+                    Pick a repo here
+                  </p>
+                  <p className="mt-0.5 text-xs" style={{ color: "var(--ink-secondary)" }}>
                     Sign in with GitHub and click through to any repo or good
                     first issue.
                   </p>
@@ -222,17 +218,20 @@ export default async function HallOfFamePage() {
 
               <div className="flex items-start gap-3">
                 <span
-                  className="font-mono-num inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                  className="font-mono-num inline-flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold"
                   style={{
-                    backgroundColor: "var(--accent-violet)",
-                    color: "var(--ink-primary)",
+                    backgroundColor: "var(--accent-coral)",
+                    color: "var(--ink-on-accent)",
+                    border: "2px solid var(--ink-outline)",
                   }}
                 >
                   02
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">Ship a real PR</p>
-                  <p className="mt-0.5 text-xs opacity-75">
+                  <p className="text-sm font-semibold" style={{ color: "var(--ink-primary)" }}>
+                    Ship a real PR
+                  </p>
+                  <p className="mt-0.5 text-xs" style={{ color: "var(--ink-secondary)" }}>
                     Open or merge a public pull request on that exact GitHub
                     repository.
                   </p>
@@ -241,17 +240,20 @@ export default async function HallOfFamePage() {
 
               <div className="flex items-start gap-3">
                 <span
-                  className="font-mono-num inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                  className="font-mono-num inline-flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold"
                   style={{
-                    backgroundColor: "var(--accent-lime)",
-                    color: "var(--ink-primary)",
+                    backgroundColor: "var(--accent-sun)",
+                    color: "var(--ink-on-accent)",
+                    border: "2px solid var(--ink-outline)",
                   }}
                 >
                   03
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">Lock your seat</p>
-                  <p className="mt-0.5 text-xs opacity-75">
+                  <p className="text-sm font-semibold" style={{ color: "var(--ink-primary)" }}>
+                    Lock your seat
+                  </p>
+                  <p className="mt-0.5 text-xs" style={{ color: "var(--ink-secondary)" }}>
                     Hit Sync on the Activity tab to verify your PR and etch your
                     plaque.
                   </p>
@@ -262,23 +264,14 @@ export default async function HallOfFamePage() {
             <div className="flex flex-wrap items-center gap-2.5 lg:col-span-3 lg:justify-end">
               <Link
                 href="/#directory"
-                className="btn-press inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold"
-                style={{
-                  backgroundColor: "var(--accent-lime)",
-                  color: "var(--ink-primary)",
-                }}
+                className="btn-press btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold"
               >
                 Find a repo
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
               </Link>
               <Link
                 href="/activity"
-                className="btn-press inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold"
-                style={{
-                  backgroundColor: "transparent",
-                  color: "var(--bg-surface)",
-                  border: "1px solid rgba(252, 252, 250, 0.35)",
-                }}
+                className="btn-press btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
               >
                 Sync activity
               </Link>
