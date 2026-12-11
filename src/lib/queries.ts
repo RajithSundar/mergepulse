@@ -15,6 +15,7 @@ import {
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { getDb, ensureSchema } from "@/db";
 import * as schema from "@/db/schema";
+import { cached } from "./cache";
 import {
   repositories,
   repoTopics,
@@ -340,8 +341,16 @@ export async function getRepositoryDetail(
 }
 
 export async function getIndexMeta(dbOverride?: LibSQLDatabase<typeof schema>) {
-  if (!dbOverride) await ensureSchema();
-  const db = dbOverride ?? getDb();
+  if (dbOverride) {
+    return loadIndexMeta(dbOverride);
+  }
+  return cached("meta:index", 60_000, async () => {
+    await ensureSchema();
+    return loadIndexMeta(getDb());
+  });
+}
+
+async function loadIndexMeta(db: LibSQLDatabase<typeof schema>) {
 
   const [totals, languages, topics, latestRun] = await Promise.all([
     db

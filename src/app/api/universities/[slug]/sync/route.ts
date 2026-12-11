@@ -4,6 +4,7 @@ import { enrichRepoBatch } from "@/lib/github";
 import { getDb } from "@/db";
 import { repoUniversities } from "@/db/schema";
 import { getUniversityDetail } from "@/lib/universities";
+import { invalidateCache } from "@/lib/cache";
 
 export async function POST(
   _req: NextRequest,
@@ -101,6 +102,8 @@ export async function POST(
         synced += 1;
       }
     }
+
+    invalidateCache();
 
     return NextResponse.json({
       ok: true,

@@ -8,6 +8,7 @@ import {
   repoDailyActivity,
 } from "@/db/schema";
 import type { RepoListItem } from "./queries";
+import { cached } from "./cache";
 import catalogJson from "../../data-catalog/universities.json";
 
 export interface UniversitySeed {
@@ -91,43 +92,45 @@ export async function listUniversities(options?: {
   q?: string;
   category?: string;
 }): Promise<UniversitySummary[]> {
-  await ensureUniversitiesSeeded();
-  const db = getDb();
+  let items: UniversitySummary[] = await cached("unis:all", 60_000, async () => {
+    await ensureUniversitiesSeeded();
+    const db = getDb();
 
-  const rows = await db
-    .select({
-      slug: universities.slug,
-      name: universities.name,
-      shortName: universities.shortName,
-      country: universities.country,
-      rankingCategory: universities.rankingCategory,
-      rankingPosition: universities.rankingPosition,
-      domain: universities.domain,
-      githubOrgs: universities.githubOrgs,
-      repoCount: sql<number>`count(${repoUniversities.repoId})`,
-      mergedPrs30d: sql<number>`coalesce(sum(${repositories.mergedPrs30d}), 0)`,
-    })
-    .from(universities)
-    .leftJoin(
-      repoUniversities,
-      eq(universities.slug, repoUniversities.universitySlug)
-    )
-    .leftJoin(repositories, eq(repoUniversities.repoId, repositories.id))
-    .groupBy(universities.slug)
-    .orderBy(asc(universities.rankingCategory), asc(universities.rankingPosition));
+    const rows = await db
+      .select({
+        slug: universities.slug,
+        name: universities.name,
+        shortName: universities.shortName,
+        country: universities.country,
+        rankingCategory: universities.rankingCategory,
+        rankingPosition: universities.rankingPosition,
+        domain: universities.domain,
+        githubOrgs: universities.githubOrgs,
+        repoCount: sql<number>`count(${repoUniversities.repoId})`,
+        mergedPrs30d: sql<number>`coalesce(sum(${repositories.mergedPrs30d}), 0)`,
+      })
+      .from(universities)
+      .leftJoin(
+        repoUniversities,
+        eq(universities.slug, repoUniversities.universitySlug)
+      )
+      .leftJoin(repositories, eq(repoUniversities.repoId, repositories.id))
+      .groupBy(universities.slug)
+      .orderBy(asc(universities.rankingCategory), asc(universities.rankingPosition));
 
-  let items: UniversitySummary[] = rows.map((r) => ({
-    slug: r.slug,
-    name: r.name,
-    shortName: r.shortName,
-    country: r.country,
-    rankingCategory: r.rankingCategory,
-    rankingPosition: r.rankingPosition,
-    domain: r.domain,
-    githubOrgs: safeParseArray(r.githubOrgs),
-    repoCount: Number(r.repoCount ?? 0),
-    mergedPrs30d: Number(r.mergedPrs30d ?? 0),
-  }));
+    return rows.map((r) => ({
+      slug: r.slug,
+      name: r.name,
+      shortName: r.shortName,
+      country: r.country,
+      rankingCategory: r.rankingCategory,
+      rankingPosition: r.rankingPosition,
+      domain: r.domain,
+      githubOrgs: safeParseArray(r.githubOrgs),
+      repoCount: Number(r.repoCount ?? 0),
+      mergedPrs30d: Number(r.mergedPrs30d ?? 0),
+    }));
+  });
 
   if (options?.category && options.category !== "all") {
     items = items.filter(

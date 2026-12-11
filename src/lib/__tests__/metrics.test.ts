@@ -5,6 +5,7 @@ import {
   percentile,
   computeRepoMetrics,
   computeVelocityScore,
+  computeVelocityBreakdown,
   formatMergeDuration,
   type RawPullRequest,
 } from "../metrics";
@@ -169,6 +170,38 @@ describe("computeRepoMetrics", () => {
       isArchived: false,
     });
     expect(botHeavy).toBeLessThan(healthy);
+  });
+
+  it("rewards recency and consistent merge cadence monotonically (ML v2)", () => {
+    const base = {
+      mergedPrs30d: 18,
+      externalMergedPrs30d: 10,
+      externalClosedPrs30d: 2,
+      medianMergeHours: 8,
+      uniqueExternalContributors30d: 6,
+      botPrRatio: 0.05,
+      goodFirstIssueCount: 3,
+      helpWantedCount: 1,
+      hasContributingGuide: true,
+      isArchived: false,
+    };
+
+    const freshSteady = computeVelocityBreakdown({
+      ...base,
+      daysSinceLastMerge: 0.5,
+      activeMergeDays30d: 12,
+    });
+    const staleBurst = computeVelocityBreakdown({
+      ...base,
+      daysSinceLastMerge: 22,
+      activeMergeDays30d: 1,
+    });
+
+    expect(freshSteady.freshness.points).toBeGreaterThan(staleBurst.freshness.points);
+    expect(freshSteady.cadenceConsistency.points).toBeGreaterThan(
+      staleBurst.cadenceConsistency.points
+    );
+    expect(freshSteady.total).toBeGreaterThan(staleBurst.total);
   });
 });
 

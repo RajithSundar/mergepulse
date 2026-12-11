@@ -16,6 +16,7 @@ import {
   isTrustedCampusOrg,
 } from "@/lib/university-matching";
 import { syncUniversityOrgsBatch } from "@/lib/university-sync";
+import { invalidateCache } from "@/lib/cache";
 
 export const maxDuration = 60;
 
@@ -357,6 +358,8 @@ export async function POST(req: NextRequest) {
         finishedAt: Date.now(),
       })
       .where(eq(syncRuns.id, runId));
+
+    invalidateCache();
 
     return NextResponse.json({
       ok: true,

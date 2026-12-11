@@ -23,6 +23,7 @@ import { Sparkline } from "./Sparkline";
 import { SubmitRepoModal } from "./SubmitRepoModal";
 import { BookmarkButton } from "./BookmarkButton";
 import { trackRepoClick } from "@/lib/track-client";
+import { fetchCachedJson } from "@/lib/client-cache";
 
 interface DirectoryExplorerProps {
   initialItems: RepoListItem[];
@@ -121,9 +122,8 @@ export function DirectoryExplorer({
 
   useEffect(() => {
     let active = true;
-    fetch("/api/bookmarks?mode=ids")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { ids?: string[] } | null) => {
+    fetchCachedJson<{ ids?: string[] }>("/api/bookmarks?mode=ids", 15_000)
+      .then((data) => {
         if (!active || !data?.ids) return;
         setBookmarkedIds(new Set(data.ids));
       })
@@ -323,6 +323,7 @@ export function DirectoryExplorer({
   return (
     <section
       id="directory"
+      data-tour="directory-section"
       aria-label="Repository velocity directory"
       className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8 lg:py-12"
     >

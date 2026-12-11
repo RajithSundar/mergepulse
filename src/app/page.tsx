@@ -6,9 +6,11 @@ import { LivingTankHero } from "@/components/LivingTankHero";
 import { DirectoryExplorer } from "@/components/DirectoryExplorer";
 import { SignInTriggerButton } from "@/components/SignInTriggerButton";
 import { PixelScrollSection } from "@/components/PixelScrollSection";
+import { MascotGuide } from "@/components/MascotGuide";
 import { getIndexMeta, searchRepositories } from "@/lib/queries";
 import { getSession } from "@/lib/auth";
 import { formatCompactNumber } from "@/lib/metrics";
+import { getPersonalizedTankRepos } from "@/lib/personalization";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +28,32 @@ export default async function HomePage() {
 
   const authenticated = Boolean(session);
 
+  let personalizedRepos: Awaited<
+    ReturnType<typeof getPersonalizedTankRepos>
+  >["repos"] = [];
+  let learnedStackLabels: string[] = [];
+
+  if (session) {
+    try {
+      const personalized = await getPersonalizedTankRepos(
+        session.login,
+        session.token,
+        12
+      );
+      personalizedRepos = personalized.repos;
+      if (personalized.profile) {
+        const topLangs = Object.keys(personalized.profile.languages).slice(0, 2);
+        const topDeps = personalized.profile.dependencies
+          .map((d) => d.slice(d.indexOf(":") + 1))
+          .filter((d) => !d.startsWith("@types/") && d.length <= 18)
+          .slice(0, 3);
+        learnedStackLabels = [...topLangs, ...topDeps].slice(0, 4);
+      }
+    } catch {
+      // Never block home page render if personalization fails
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -34,6 +62,9 @@ export default async function HomePage() {
         {/* Living underwater MergeTank hero */}
         <LivingTankHero
           repos={initialRepos.items}
+          personalizedRepos={personalizedRepos}
+          learnedStackLabels={learnedStackLabels}
+          userLogin={session?.login ?? null}
           authenticated={authenticated}
           totalRepos={meta.totalRepos}
           totalMerged30d={meta.totalMerged30d}
@@ -59,6 +90,7 @@ export default async function HomePage() {
           </Suspense>
         ) : (
           /* Signed-out visitors see what unlocks after GitHub login with GSAP scroll choreography */
+          <div data-tour="unlock-section">
           <PixelScrollSection
             ariaLabel="Unlock the full tank"
             className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
@@ -188,8 +220,15 @@ export default async function HomePage() {
               </div>
             </div>
           </PixelScrollSection>
+          </div>
         )}
       </main>
+
+      <MascotGuide
+        authenticated={authenticated}
+        userLogin={session?.login ?? null}
+        totalRepos={meta.totalRepos}
+      />
 
       <footer
         className="border-t py-8"

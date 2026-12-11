@@ -285,6 +285,28 @@ export const userBookmarks = sqliteTable(
   ]
 );
 
+export const repoDeepProfiles = sqliteTable("repo_deep_profiles", {
+  repoId: text("repo_id")
+    .primaryKey()
+    .references(() => repositories.id, { onDelete: "cascade" }),
+  readmeExcerpt: text("readme_excerpt").notNull().default(""),
+  dependenciesJson: text("dependencies_json").notNull().default("[]"),
+  archTagsJson: text("arch_tags_json").notNull().default("[]"),
+  embeddingJson: text("embedding_json"),
+  profiledAt: integer("profiled_at").notNull(),
+});
+
+export const userInterestProfiles = sqliteTable("user_interest_profiles", {
+  login: text("login").primaryKey(),
+  languagesJson: text("languages_json").notNull().default("{}"),
+  topicsJson: text("topics_json").notNull().default("[]"),
+  dependenciesJson: text("dependencies_json").notNull().default("[]"),
+  archTagsJson: text("arch_tags_json").notNull().default("[]"),
+  keywordsJson: text("keywords_json").notNull().default("[]"),
+  reposAnalyzed: integer("repos_analyzed").notNull().default(0),
+  updatedAt: integer("updated_at").notNull(),
+});
+
 export type RepositoryRow = typeof repositories.$inferSelect;
 export type RepoDailyRow = typeof repoDailyActivity.$inferSelect;
 export type RepoPrSampleRow = typeof repoPrSamples.$inferSelect;
